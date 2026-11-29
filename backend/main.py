@@ -278,33 +278,7 @@ def calcular_precio_promocional(precio, descuento):
         Decimal("0.01"),
         rounding=ROUND_HALF_UP
     )
-class detalles_producto(UserMixin, db.Model):
-	__tablename__ = "productos_detalle"
-	id = db.column(VARCHAR(5))
-	tamano = db.Column(
-		db.String(10),
-		nullable = True
-	)
-	nombre_comun = db.Column(
-		db.string(80),
-		nullable = True
-		unique= True
-	)
-	familia = db.Column(
-		db.string(80)
-		nullable = True
-	)
-	tipo_conservacion = db.Column(
-		db.String(80)
-		nullable = True
-	)
-	calificacion = db.Column(
-		db.String(1)
-	)
-	calificacion_total = db.Column(
-		db.string(1)
-	)
-	
+
 class User(UserMixin, db.Model):
     __tablename__ = "usuarios"
 
