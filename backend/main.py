@@ -321,49 +321,31 @@ class DetalleProducto(db.Model):
         nullable=True
     )
 
-class Producto(db.Model):
-
-    __tablename__ = "productos"
-
-    codigo = db.Column(
-        db.String(80),
-        primary_key=True
+    descripcion = db.Column(
+        db.Text,
+        nullable=True
     )
 
-    nombre = db.Column(
-        db.String(200),
-        nullable=False
+    distribucion = db.Column(
+        db.Text,
+        nullable=True
     )
 
-    categoria = db.Column(
-        db.String(100),
-        nullable=False
+    habitat = db.Column(
+        db.Text,
+        nullable=True
     )
 
-    precio_compra = db.Column(
-        db.Float,
-        nullable=False,
-        default=0
+    alimentacion = db.Column(
+        db.Text,
+        nullable=True
     )
 
-    precio_manofactura = db.Column(
-        db.Float,
-        nullable=False,
-        default=0
+    observaciones = db.Column(
+        db.Text,
+        nullable=True
     )
-
-    precio_venta = db.Column(
-        db.Float,
-        nullable=False,
-        default=0
-    )
-
-    stock = db.Column(
-        db.Integer,
-        nullable=False,
-        default=0
-    )
-
+	
 class User(UserMixin, db.Model):
     __tablename__ = "usuarios"
 
@@ -1140,11 +1122,6 @@ class CodigoAdmin(db.Model):
     intentos = db.Column(db.Integer, nullable=False, default=0)
     usado = db.Column(db.Boolean, nullable=False, default=False)
 
-
-# ============================================================
-# CREACIÓN DE TABLAS Y MIGRACIÓN BÁSICA
-# ============================================================
-
 def inicializar_base_datos():
 
     BASE_DATOS.parent.mkdir(
@@ -1153,18 +1130,7 @@ def inicializar_base_datos():
     )
 
     with app.app_context():
-
-        # 1. Crear primero la tabla principal de productos.
-        crear_tabla_productos()
-
-        # 2. Crear las tablas registradas en SQLAlchemy.
         db.create_all()
-
-        app.logger.info(
-            "Base de datos inicializada correctamente."
-        )
-
-
 def comprobar_tablas():
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
 
@@ -4002,8 +3968,6 @@ migrar_usuarios_password()
 migrar_descuento_pedidos()
 crear_tabla_productos()
 migrar_costos_historicos()
-
-
 with app.app_context():
     migrar_metodo_pago_pedidos()
 
@@ -4019,4 +3983,3 @@ if __name__ == "__main__":
         host=os.getenv("HOST", "127.0.0.1"),
         port=int(os.getenv("PORT", "5000")),
     )
-
