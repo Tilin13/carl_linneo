@@ -3503,13 +3503,11 @@ def producto(identificador):
             producto=producto_encontrado
         )
 
-    except Exception:
-        app.logger.exception(
-            "ERROR AL CARGAR LA PAGINA DEL PRODUCTO: %s",
-            identificador
-        )
-
-        return "Error interno al cargar el producto.", 500
+        except Exception:
+            app.logger.exception(
+                "ERROR REAL EN LA RUTA PRODUCTO"
+            )
+            raise
 
 
 @app.route("/buscar", methods=["GET"])
