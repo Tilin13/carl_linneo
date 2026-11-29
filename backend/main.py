@@ -3454,6 +3454,7 @@ def obtener_producto(identificador):
         conexion.close()
 
 
+
 @app.route(
     "/producto/<path:identificador>",
     strict_slashes=False
@@ -3464,17 +3465,51 @@ def obtener_producto(identificador):
 )
 def producto(identificador):
 
-    producto_encontrado = obtener_producto(
-        identificador
-    )
+    try:
+        app.logger.info(
+            "Consultando producto: %s",
+            identificador
+        )
 
-    if producto_encontrado is None:
-        return render_template("404.html"), 404
+        app.logger.info(
+            "Ruta de base de datos: %s",
+            BASE_DATOS
+        )
 
-    return render_template(
-        "producto.html",
-        producto=producto_encontrado
-    )
+        app.logger.info(
+            "Existe archivo DB: %s",
+            BASE_DATOS.exists()
+        )
+
+        producto_encontrado = obtener_producto(
+            identificador
+        )
+
+        if producto_encontrado is None:
+            app.logger.warning(
+                "Producto no encontrado: %s",
+                identificador
+            )
+
+            return render_template("404.html"), 404
+
+        app.logger.info(
+            "Producto encontrado: %s",
+            producto_encontrado.get("nombre")
+        )
+
+        return render_template(
+            "producto.html",
+            producto=producto_encontrado
+        )
+
+    except Exception:
+        app.logger.exception(
+            "ERROR AL CARGAR LA PAGINA DEL PRODUCTO: %s",
+            identificador
+        )
+
+        return "Error interno al cargar el producto.", 500
 
 
 @app.route("/buscar", methods=["GET"])
