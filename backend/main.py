@@ -3445,16 +3445,21 @@ def catalogo(categoria=None):
 def imagenes(nombre_archivo):
     return send_from_directory(IMAGENES_DIR, nombre_archivo)
 
+def obtener_producto(codigo):
+    """Obtiene un producto mediante su código único."""
 
-def obtener_producto(nombre):
-    """Obtiene un producto por su nombre exacto."""
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
     try:
         fila = conexion.execute(
-            "SELECT * FROM productos WHERE nombre = ? LIMIT 1",
-            (nombre,),
+            """
+            SELECT *
+            FROM productos
+            WHERE codigo = ?
+            LIMIT 1
+            """,
+            (codigo,),
         ).fetchone()
 
         return dict(fila) if fila is not None else None
@@ -3463,9 +3468,13 @@ def obtener_producto(nombre):
         conexion.close()
 
 
-@app.route("/producto/<path:nombre>")
-def producto(nombre):
-    producto_encontrado = obtener_producto(nombre)
+@app.route(
+    "/productos/<path:codigo>/",
+    strict_slashes=False
+)
+def producto(codigo):
+
+    producto_encontrado = obtener_producto(codigo)
 
     if producto_encontrado is None:
         return render_template("404.html"), 404
@@ -3474,6 +3483,7 @@ def producto(nombre):
         "producto.html",
         producto=producto_encontrado,
     )
+
 
 
 # ============================================================
