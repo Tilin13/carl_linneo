@@ -367,6 +367,202 @@
                     Odonatos
                 </option>
             </select>
+            
+<section
+    class="admin-seccion"
+    id="seccion_fichas"
+>
+
+    <div class="admin-seccion-encabezado">
+
+        <div>
+            <p class="admin-etiqueta">
+                INFORMACIÓN CIENTÍFICA
+            </p>
+
+            <h2>Fichas técnicas</h2>
+
+            <p class="admin-ayuda">
+                Administra los detalles individuales
+                de cada producto del catálogo.
+            </p>
+        </div>
+
+    </div>
+
+    <div id="lista_fichas" class="admin-lista">
+        <!-- JavaScript cargará las fichas -->
+    </div>
+
+    <form
+        id="form_ficha_producto"
+        class="admin-formulario"
+    >
+
+        <div class="admin-campo">
+            <label for="ficha_codigo">
+                Código del producto
+            </label>
+
+            <select
+                id="ficha_codigo"
+                name="codigo"
+                required
+            >
+                <option value="">
+                    Selecciona un producto
+                </option>
+            </select>
+        </div>
+
+        <div class="admin-campo">
+            <label for="ficha_cientifico">
+                Nombre científico
+            </label>
+
+            <input
+                type="text"
+                id="ficha_cientifico"
+                maxlength="200"
+            >
+        </div>
+
+        <div class="admin-campo">
+            <label for="ficha_comun">
+                Nombre común
+            </label>
+
+            <input
+                type="text"
+                id="ficha_comun"
+                maxlength="150"
+            >
+        </div>
+
+        <div class="admin-campo">
+            <label for="ficha_familia">
+                Familia
+            </label>
+
+            <input
+                type="text"
+                id="ficha_familia"
+                maxlength="100"
+            >
+        </div>
+
+        <div class="admin-campo">
+            <label for="ficha_orden">
+                Orden taxonómico
+            </label>
+
+            <input
+                type="text"
+                id="ficha_orden"
+                maxlength="100"
+            >
+        </div>
+
+        <div class="admin-campo">
+            <label for="ficha_tamano">
+                Tamaño
+            </label>
+
+            <input
+                type="text"
+                id="ficha_tamano"
+                maxlength="100"
+            >
+        </div>
+
+        <div class="admin-campo">
+            <label for="ficha_conservacion">
+                Tipo de conservación
+            </label>
+
+            <input
+                type="text"
+                id="ficha_conservacion"
+                maxlength="100"
+            >
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+            <label for="ficha_descripcion">
+                Descripción
+            </label>
+
+            <textarea
+                id="ficha_descripcion"
+                rows="4"
+            ></textarea>
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+            <label for="ficha_distribucion">
+                Distribución geográfica
+            </label>
+
+            <textarea
+                id="ficha_distribucion"
+                rows="3"
+            ></textarea>
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+            <label for="ficha_habitat">
+                Hábitat
+            </label>
+
+            <textarea
+                id="ficha_habitat"
+                rows="3"
+            ></textarea>
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+            <label for="ficha_alimentacion">
+                Alimentación
+            </label>
+
+            <textarea
+                id="ficha_alimentacion"
+                rows="3"
+            ></textarea>
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+            <label for="ficha_observaciones">
+                Observaciones
+            </label>
+
+            <textarea
+                id="ficha_observaciones"
+                rows="3"
+            ></textarea>
+        </div>
+
+        <div class="admin-acciones admin-formulario-completo">
+
+            <button
+                type="submit"
+                class="admin-boton admin-boton-principal"
+            >
+                Guardar ficha técnica
+            </button>
+
+            <button
+                type="reset"
+                class="admin-boton admin-boton-secundario"
+            >
+                Limpiar
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
         </div>
 
         <div class="admin-acciones admin-formulario-completo">

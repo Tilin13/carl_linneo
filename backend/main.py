@@ -278,6 +278,74 @@ def calcular_precio_promocional(precio, descuento):
         Decimal("0.01"),
         rounding=ROUND_HALF_UP
     )
+class DetalleProducto(db.Model):
+
+    __tablename__ = "productos_detalle"
+
+    codigo = db.Column(
+        db.String(80),
+        db.ForeignKey(
+            "productos.codigo",
+            ondelete="CASCADE"
+        ),
+        primary_key=True
+    )
+
+    nombre_cientifico = db.Column(
+        db.String(200),
+        nullable=True
+    )
+
+    nombre_comun = db.Column(
+        db.String(150),
+        nullable=True
+    )
+
+    familia = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    orden_taxonomico = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    tamano = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    tipo_conservacion = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    descripcion = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    distribucion = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    habitat = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    alimentacion = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    observaciones = db.Column(
+        db.Text,
+        nullable=True
+    )
+	
 class User(UserMixin, db.Model):
     __tablename__ = "usuarios"
 
@@ -3520,12 +3588,16 @@ def producto_dos(codigo):
     if producto_encontrado is None:
         return render_template("404.html"), 404
 
+    ficha = db.session.get(
+        DetalleProducto,
+        codigo
+    )
+
     return render_template(
         "producto.html",
         producto=producto_encontrado,
+        ficha=ficha
     )
-
-
 
 # ============================================================
 # REGISTRO, LOGIN, LOGOUT Y USUARIOS
