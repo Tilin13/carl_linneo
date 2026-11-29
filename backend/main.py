@@ -3513,7 +3513,7 @@ def obtener_producto(codigo):
     "/productos/<path:codigo>/",
     strict_slashes=False
 )
-def producto(codigo):
+def producto_dos(codigo):
 
     producto_encontrado = obtener_producto(codigo)
 
