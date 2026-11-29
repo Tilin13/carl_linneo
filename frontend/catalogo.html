@@ -5,27 +5,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#344b35">
+    <meta name="description" content="Explora el catálogo de Linneo y descubre productos de historia natural, entomología, minerales y fósiles.">
 
     <title>Linneo | Catálogo</title>
 
     <link rel="stylesheet" href="/css/variables.css">
-
     <link rel="icon" type="image/png" href="/linneo_isotipo.png">
 </head>
 
 <body>
 
-    <!-- =================================
-         ENCABEZADO
-    ================================== -->
+    <!-- =========================================
+         ENCABEZADO GLOBAL
+    ========================================== -->
 
     <header class="barra" id="barra_global">
 
         <h2>Linneo</h2>
 
-        <button class="button" id="buscarbtn" type="button">
-            🔍︎
+        <button
+            class="button"
+            id="buscarbtn"
+            type="button"
+            aria-label="Buscar productos"
+        >
+            🔍
         </button>
 
         <button
@@ -34,6 +41,7 @@
             type="button"
             aria-controls="carrito_bar"
             aria-expanded="false"
+            aria-label="Abrir carrito"
         >
             🛒
         </button>
@@ -43,31 +51,40 @@
         </div>
 
         <button
-    class="button"
-    id="favoritos_btn"
-    type="button"
-    aria-label="Abrir favoritos"
-    aria-controls="favoritos_bar"
-    aria-expanded="false"
->
-    ♡
-</button>
+            class="button"
+            id="favoritos_btn"
+            type="button"
+            aria-label="Abrir favoritos"
+            aria-controls="favoritos_bar"
+            aria-expanded="false"
+        >
+            ♡
+        </button>
 
-        <button class="button" id="menubtn" type="button">
+        <button
+            class="button"
+            id="menubtn"
+            type="button"
+            aria-label="Abrir menú"
+        >
             ☰
         </button>
 
         {% if current_user.is_authenticated %}
 
-            <span>
+            <span class="usuario-saludo">
                 Hola, {{ current_user.username }}
             </span>
 
-            <a href="{{ url_for('mi_cuenta') }}">
+            <a
+                class="enlace-cuenta"
+                href="{{ url_for('mi_cuenta') }}"
+            >
                 Mi cuenta
             </a>
 
             <form
+                class="form-cerrar-sesion"
                 action="{{ url_for('cerrar_sesion') }}"
                 method="POST"
             >
@@ -77,22 +94,30 @@
                     value="{{ csrf_token() }}"
                 >
 
-                <button type="submit">
+                <button class="button" type="submit">
                     Cerrar sesión
                 </button>
             </form>
 
         {% else %}
 
-            <a href="{{ url_for('login') }}">
+            <a
+                class="enlace-cuenta"
+                href="{{ url_for('login') }}"
+            >
                 Iniciar sesión
             </a>
 
-            <a href="{{ url_for('registrarse') }}">
+            <a
+                class="enlace-registro"
+                href="{{ url_for('registrarse') }}"
+            >
                 Registrarse
             </a>
 
         {% endif %}
+
+        <!-- BUSCADOR -->
 
         <div id="busqueda_div">
 
@@ -117,60 +142,88 @@
     </header>
 
 
-    <!-- =================================
+    <!-- =========================================
          CONTENIDO PRINCIPAL
-    ================================== -->
+    ========================================== -->
 
-    
-<nav
-    class="barra"
-    id="categoria_menu"
-    aria-label="Categorías"
->
+    <main id="contenido_principal">
 
-    <a class="sec_btn" href="/catalogo">
-        Todos
-    </a>
+        <!-- PORTADA DEL CATÁLOGO -->
 
-    <a class="sec_btn" href="/catalogo/Mariposas">
-        Mariposas
-    </a>
+        <section class="catalogo-portada">
 
-    <a class="sec_btn" href="/catalogo/Escarabajos">
-        Escarabajos
-    </a>
+            <div class="catalogo-portada-contenido">
 
-    <a class="sec_btn" href="/catalogo/Odonatos">
-        Odonatos
-    </a>
+                <span class="catalogo-etiqueta">
+                    COLECCIÓN LINNEO
+                </span>
 
-    <a class="sec_btn" href="/catalogo/Minerales">
-        Minerales
-    </a>
+                <h1>Explora nuestro catálogo</h1>
 
-    <a class="sec_btn" href="/catalogo/Cuarzos">
-        Cuarzos
-    </a>
+                <p>
+                    Descubre nuestra colección de historia natural,
+                    entomología, minerales y fósiles.
+                </p>
 
-    <a class="sec_btn" href="/catalogo/Fosiles">
-        Fósiles
-    </a>
+            </div>
 
-    <button
-        class="sec_btn"
-        id="filtrosbtn"
-        type="button"
-        aria-controls="filtro_menu"
-        aria-expanded="false"
-    >
-        ☰ Filtros
-    </button>
-
-</nav>
+        </section>
 
 
+        <!-- =====================================
+             CATEGORÍAS
+        ====================================== -->
 
-        <!-- FILTROS -->
+        <nav
+            class="barra"
+            id="categoria_menu"
+            aria-label="Categorías de productos"
+        >
+
+            <a class="sec_btn" href="/catalogo">
+                Todos
+            </a>
+
+            <a class="sec_btn" href="/catalogo/Mariposas">
+                Mariposas
+            </a>
+
+            <a class="sec_btn" href="/catalogo/Escarabajos">
+                Escarabajos
+            </a>
+
+            <a class="sec_btn" href="/catalogo/Odonatos">
+                Odonatos
+            </a>
+
+            <a class="sec_btn" href="/catalogo/Minerales">
+                Minerales
+            </a>
+
+            <a class="sec_btn" href="/catalogo/Cuarzos">
+                Cuarzos
+            </a>
+
+            <a class="sec_btn" href="/catalogo/Fosiles">
+                Fósiles
+            </a>
+
+            <button
+                class="sec_btn"
+                id="filtrosbtn"
+                type="button"
+                aria-controls="filtro_menu"
+                aria-expanded="false"
+            >
+                ☰ Filtros
+            </button>
+
+        </nav>
+
+
+        <!-- =====================================
+             FILTROS
+        ====================================== -->
 
         <aside id="filtro_menu" hidden>
 
@@ -210,9 +263,9 @@
         </aside>
 
 
-        <!-- =================================
+        <!-- =====================================
              PRODUCTOS
-        ================================== -->
+        ====================================== -->
 
         <section
             id="catalogo"
@@ -228,6 +281,8 @@
                     data-precio="{{ producto.precio_venta }}"
                 >
 
+                    <!-- IMAGEN -->
+
                     <div class="producto_imagen">
 
                         <img
@@ -242,16 +297,21 @@
                     </div>
 
 
+                    <!-- INFORMACIÓN -->
+
                     <div class="producto_info">
 
                         <h2>
                             {{ producto.nombre }}
                         </h2>
 
-                        <a href="{{ url_for(
-                            'producto',
-                            nombre=producto.nombre
-                        ) }}">
+                        <a
+                            class="producto-enlace"
+                            href="{{ url_for(
+                                'producto',
+                                nombre=producto.nombre
+                            ) }}"
+                        >
                             Ver producto
                         </a>
 
@@ -287,17 +347,17 @@
                         <!-- AGREGAR A FAVORITOS -->
 
                         <button
-    class="favoritos_ button"
-    type="button"
-    data-producto-id="{{ producto.codigo }}"
-    data-producto-nombre="{{ producto.nombre }}"
-    data-producto-precio="{{ producto.precio_venta }}"
-    data-producto-stock="{{ producto.stock }}"
-    aria-label="Agregar a favoritos"
-    aria-pressed="false"
->
-    ♡
-</button>
+                            class="favoritos_ button"
+                            type="button"
+                            data-producto-id="{{ producto.codigo }}"
+                            data-producto-nombre="{{ producto.nombre }}"
+                            data-producto-precio="{{ producto.precio_venta }}"
+                            data-producto-stock="{{ producto.stock }}"
+                            aria-label="Agregar a favoritos"
+                            aria-pressed="false"
+                        >
+                            ♡
+                        </button>
 
                     </div>
 
@@ -316,67 +376,116 @@
     </main>
 
 
-    <!-- =================================
-         CHAT
-    ================================== -->
+    <!-- =========================================
+         BOTÓN FLOTANTE DEL CHAT
+    ========================================== -->
 
-    <button id="chat_btn" class="button" type="button">
+    <button
+        id="chat_btn"
+        class="button"
+        type="button"
+        aria-label="Abrir asistente virtual"
+        title="Hablar con Linneo"
+    >
         💬
     </button>
 
 
-    <!-- =================================
+    <!-- =========================================
          INFORMACIÓN DE COMPRA
-    ================================== -->
+    ========================================== -->
 
-    <nav class="barra" id="compra_tarjeta">
+    <section
+        class="barra"
+        id="compra_tarjeta"
+    >
 
-        <h1>¿Cómo realizar una compra?</h1>
+        <div class="informacion-encabezado">
+
+            <span class="catalogo-etiqueta">
+                COMPRA FÁCIL Y SEGURA
+            </span>
+
+            <h1>¿Cómo realizar una compra?</h1>
+
+            <p>
+                Sigue estos sencillos pasos para adquirir
+                tus productos favoritos.
+            </p>
+
+        </div>
+
 
         <div class="pasos_compra">
 
             <div class="paso">
+
                 <h1 class="h1_redondos">1</h1>
-                <h3>Escoge los productos en el carrito</h3>
+
+                <h3>
+                    Escoge los productos en el carrito
+                </h3>
+
             </div>
 
             <div class="paso">
+
                 <h1 class="h1_redondos">2</h1>
-                <h3>Inicia sesión o crea una cuenta</h3>
+
+                <h3>
+                    Inicia sesión o crea una cuenta
+                </h3>
+
             </div>
 
             <div class="paso">
+
                 <h1 class="h1_redondos">3</h1>
-                <h3>Escoge el método y dirección de envío</h3>
+
+                <h3>
+                    Escoge el método y dirección de envío
+                </h3>
+
             </div>
 
             <div class="paso">
+
                 <h1 class="h1_redondos">4</h1>
-                <h3>Paga</h3>
+
+                <h3>
+                    Paga
+                </h3>
+
             </div>
 
         </div>
 
-    </nav>
+    </section>
 
 
-    <!-- =================================
+    <!-- =========================================
          PANEL DEL CARRITO
-    ================================== -->
+    ========================================== -->
 
-    <nav id="carrito_bar" class="barra">
+    <nav
+        id="carrito_bar"
+        class="barra"
+        aria-label="Carrito de compras"
+    >
 
         <h1>MI CARRITO</h1>
 
         <table>
 
             <thead>
+
                 <tr>
                     <th>Producto</th>
                     <th>Cantidad</th>
                     <th>Precio</th>
                     <th>Eliminar</th>
                 </tr>
+
             </thead>
 
             <tbody id="lista_carrito">
@@ -415,11 +524,15 @@
     </nav>
 
 
-    <!-- =================================
+    <!-- =========================================
          PANEL DE FAVORITOS
-    ================================== -->
+    ========================================== -->
 
-    <nav id="favoritos_bar" class="barra">
+    <nav
+        id="favoritos_bar"
+        class="barra"
+        aria-label="Productos favoritos"
+    >
 
         <h1>MIS FAVORITOS</h1>
 
@@ -442,16 +555,21 @@
     </nav>
 
 
-    <!-- =================================
+    <!-- =========================================
          MENÚ PRINCIPAL
-    ================================== -->
+    ========================================== -->
 
-    <nav class="barra" id="menu_bar">
+    <nav
+        class="barra"
+        id="menu_bar"
+        aria-label="Menú principal"
+    >
 
         <button
             id="atras_menu"
             type="button"
             class="button"
+            aria-label="Cerrar menú"
         >
             ↚
         </button>
@@ -477,7 +595,12 @@
     </nav>
 
 
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
     <script src="/js/main.js"></script>
 
 </body>
+
 </html>
