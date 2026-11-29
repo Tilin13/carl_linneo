@@ -278,7 +278,6 @@ def calcular_precio_promocional(precio, descuento):
         Decimal("0.01"),
         rounding=ROUND_HALF_UP
     )
-
 class User(UserMixin, db.Model):
     __tablename__ = "usuarios"
 
@@ -3314,66 +3313,25 @@ def escoger_productos_azar():
     finally:
         conexion.close()
 
-def obtener_producto(identificador):
-    """
-    Busca un producto primero por su código y después
-    por su nombre exacto.
-    """
 
+def buscar_productos(texto):
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
     try:
-        # Primero buscar por código.
-        fila = conexion.execute(
+        filas = conexion.execute(
             """
-            SELECT *
-            FROM productos
-            WHERE codigo = ?
-            LIMIT 1
+            SELECT * FROM productos
+            WHERE nombre LIKE ? OR categoria LIKE ? OR codigo LIKE ?
+            ORDER BY nombre COLLATE NOCASE ASC
             """,
-            (identificador,),
-        ).fetchone()
+            (f"%{texto}%", f"%{texto}%", f"%{texto}%"),
+        ).fetchall()
 
-        # Si no existe, buscar por nombre.
-        if fila is None:
-            fila = conexion.execute(
-                """
-                SELECT *
-                FROM productos
-                WHERE nombre = ?
-                LIMIT 1
-                """,
-                (identificador,),
-            ).fetchone()
-
-        return dict(fila) if fila is not None else None
+        return [dict(fila) for fila in filas]
 
     finally:
         conexion.close()
-
-
-@app.route(
-    "/producto/<path:identificador>",
-    strict_slashes=False
-)
-@app.route(
-    "/productos/<path:identificador>/",
-    strict_slashes=False
-)
-def producto(identificador):
-
-    producto_encontrado = obtener_producto(
-        identificador
-    )
-
-    if producto_encontrado is None:
-        return render_template("404.html"), 404
-
-    return render_template(
-        "producto.html",
-        producto=producto_encontrado
-    )
 
 
 @app.route("/buscar", methods=["GET"])
@@ -3487,21 +3445,16 @@ def catalogo(categoria=None):
 def imagenes(nombre_archivo):
     return send_from_directory(IMAGENES_DIR, nombre_archivo)
 
-def obtener_producto(codigo):
-    """Obtiene un producto mediante su código único."""
 
+def obtener_producto(nombre):
+    """Obtiene un producto por su nombre exacto."""
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
     try:
         fila = conexion.execute(
-            """
-            SELECT *
-            FROM productos
-            WHERE codigo = ?
-            LIMIT 1
-            """,
-            (codigo,),
+            "SELECT * FROM productos WHERE nombre = ? LIMIT 1",
+            (nombre,),
         ).fetchone()
 
         return dict(fila) if fila is not None else None
@@ -3510,13 +3463,9 @@ def obtener_producto(codigo):
         conexion.close()
 
 
-@app.route(
-    "/productos/<path:codigo>/",
-    strict_slashes=False
-)
-def producto_dos(codigo):
-
-    producto_encontrado = obtener_producto(codigo)
+@app.route("/producto/<path:nombre>")
+def producto(nombre):
+    producto_encontrado = obtener_producto(nombre)
 
     if producto_encontrado is None:
         return render_template("404.html"), 404
@@ -3525,7 +3474,6 @@ def producto_dos(codigo):
         "producto.html",
         producto=producto_encontrado,
     )
-
 
 
 # ============================================================
