@@ -3415,6 +3415,44 @@ def escoger_productos_azar():
     finally:
         conexion.close()
 
+def obtener_producto(identificador):
+    """
+    Busca un producto primero por su código y después
+    por su nombre exacto.
+    """
+
+    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
+    conexion.row_factory = sqlite3.Row
+
+    try:
+        # Primero buscar por código.
+        fila = conexion.execute(
+            """
+            SELECT *
+            FROM productos
+            WHERE codigo = ?
+            LIMIT 1
+            """,
+            (identificador,),
+        ).fetchone()
+
+        # Si no existe, buscar por nombre.
+        if fila is None:
+            fila = conexion.execute(
+                """
+                SELECT *
+                FROM productos
+                WHERE nombre = ?
+                LIMIT 1
+                """,
+                (identificador,),
+            ).fetchone()
+
+        return dict(fila) if fila is not None else None
+
+    finally:
+        conexion.close()
+
 
 @app.route(
     "/producto/<path:identificador>",
@@ -3437,6 +3475,87 @@ def producto(identificador):
         "producto.html",
         producto=producto_encontrado
     )
+
+
+@app.route("/buscar", methods=["GET"])
+def buscar():
+    texto = request.args.get("busqueda", "").strip()
+    texto = texto[:200]
+
+    productos = buscar_productos(texto)
+
+    return render_template(
+        "buscar.html",
+        productos=productos,
+        busqueda=texto,
+    )
+
+
+def obtener_catalogo(categoria=None):
+    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
+    conexion.row_factory = sqlite3.Row
+
+    try:
+        if categoria:
+            filas = conexion.execute(
+                """
+                SELECT * FROM productos
+                WHERE categoria = ?
+                ORDER BY nombre COLLATE NOCASE ASC
+                """,
+                (categoria,),
+            ).fetchall()
+        else:
+            filas = conexion.execute(
+                """
+                SELECT * FROM productos
+                ORDER BY nombre COLLATE NOCASE ASC
+                """
+            ).fetchall()
+
+        return [dict(fila) for fila in filas]
+
+    finally:
+        conexion.close()
+
+
+@app.route("/")
+def index():
+    productos = escoger_productos_azar()
+    return render_template("index.html", productos=productos)
+
+
+@app.route("/informacion")
+def informacion():
+    return render_template("informacion.html")
+
+
+@app.route("/contacto")
+def contacto():
+    return render_template("contacto.html")
+
+def especies_disponibles():
+    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
+    conexion.row_factory = sqlite3.Row
+
+    try:
+        filas = conexion.execute("""
+            SELECT codigo, nombre, categoria, stock
+            FROM productos
+            WHERE categoria IN (
+                'Mariposas',
+                'Escarabajos',
+                'Odonatos'
+            )
+            AND stock > 0
+            ORDER BY categoria, nombre COLLATE NOCASE
+        """).fetchall()
+
+        return [dict(fila) for fila in filas]
+
+    finally:
+        conexion.close()
+
 
 @app.route("/pedido_personalizado")
 def pedido_personalizado():
@@ -3468,7 +3587,10 @@ def catalogo(categoria=None):
 @app.route("/imagenes/<path:nombre_archivo>")
 def imagenes(nombre_archivo):
     return send_from_directory(IMAGENES_DIR, nombre_archivo)
-def obtener_producto(identificador):
+
+def obtener_producto(codigo):
+    """Obtiene un producto mediante su código único."""
+
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
@@ -3480,26 +3602,36 @@ def obtener_producto(identificador):
             WHERE codigo = ?
             LIMIT 1
             """,
-            (identificador,),
+            (codigo,),
         ).fetchone()
 
-        if fila is None:
-            fila = conexion.execute(
-                """
-                SELECT *
-                FROM productos
-                WHERE nombre = ?
-                LIMIT 1
-                """,
-                (identificador,),
-            ).fetchone()
-
-        return dict(fila) if fila else None
+        return dict(fila) if fila is not None else None
 
     finally:
         conexion.close()
 
 
+@app.route(
+    "/productos/<path:codigo>/",
+    strict_slashes=False
+)
+def producto_dos(codigo):
+
+    producto_encontrado = obtener_producto(codigo)
+
+    if producto_encontrado is None:
+        return render_template("404.html"), 404
+
+    ficha = db.session.get(
+        DetalleProducto,
+        codigo
+    )
+
+    return render_template(
+        "producto.html",
+        producto=producto_encontrado,
+        ficha=ficha
+    )
 
 # ============================================================
 # REGISTRO, LOGIN, LOGOUT Y USUARIOS
