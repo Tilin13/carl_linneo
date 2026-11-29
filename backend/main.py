@@ -3415,6 +3415,7 @@ def escoger_productos_azar():
     finally:
         conexion.close()
 
+
 @app.route(
     "/producto/<path:identificador>",
     strict_slashes=False
@@ -3425,126 +3426,17 @@ def escoger_productos_azar():
 )
 def producto(identificador):
 
-    try:
-        app.logger.info(
-            "Consultando producto: %s",
-            identificador
-        )
-
-        app.logger.info(
-            "Ruta de base de datos: %s",
-            BASE_DATOS
-        )
-
-        app.logger.info(
-            "Existe archivo DB: %s",
-            BASE_DATOS.exists()
-        )
-
-        producto_encontrado = obtener_producto(
-            identificador
-        )
-
-        if producto_encontrado is None:
-            app.logger.warning(
-                "Producto no encontrado: %s",
-                identificador
-            )
-
-            return render_template("404.html"), 404
-
-        return render_template(
-            "producto.html",
-            producto=producto_encontrado
-        )
-
-    except Exception:
-        app.logger.exception(
-            "ERROR AL CARGAR PRODUCTO: %s",
-            identificador
-        )
-
-        return "Error interno al cargar el producto.", 500
-
-@app.route("/buscar", methods=["GET"])
-def buscar():
-    texto = request.args.get("busqueda", "").strip()
-    texto = texto[:200]
-
-    productos = buscar_productos(texto)
-
-    return render_template(
-        "buscar.html",
-        productos=productos,
-        busqueda=texto,
+    producto_encontrado = obtener_producto(
+        identificador
     )
 
+    if producto_encontrado is None:
+        return render_template("404.html"), 404
 
-def obtener_catalogo(categoria=None):
-    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
-    conexion.row_factory = sqlite3.Row
-
-    try:
-        if categoria:
-            filas = conexion.execute(
-                """
-                SELECT * FROM productos
-                WHERE categoria = ?
-                ORDER BY nombre COLLATE NOCASE ASC
-                """,
-                (categoria,),
-            ).fetchall()
-        else:
-            filas = conexion.execute(
-                """
-                SELECT * FROM productos
-                ORDER BY nombre COLLATE NOCASE ASC
-                """
-            ).fetchall()
-
-        return [dict(fila) for fila in filas]
-
-    finally:
-        conexion.close()
-
-
-@app.route("/")
-def index():
-    productos = escoger_productos_azar()
-    return render_template("index.html", productos=productos)
-
-
-@app.route("/informacion")
-def informacion():
-    return render_template("informacion.html")
-
-
-@app.route("/contacto")
-def contacto():
-    return render_template("contacto.html")
-
-def especies_disponibles():
-    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
-    conexion.row_factory = sqlite3.Row
-
-    try:
-        filas = conexion.execute("""
-            SELECT codigo, nombre, categoria, stock
-            FROM productos
-            WHERE categoria IN (
-                'Mariposas',
-                'Escarabajos',
-                'Odonatos'
-            )
-            AND stock > 0
-            ORDER BY categoria, nombre COLLATE NOCASE
-        """).fetchall()
-
-        return [dict(fila) for fila in filas]
-
-    finally:
-        conexion.close()
-
+    return render_template(
+        "producto.html",
+        producto=producto_encontrado
+    )
 
 @app.route("/pedido_personalizado")
 def pedido_personalizado():
@@ -3608,31 +3500,6 @@ def obtener_producto(identificador):
         conexion.close()
 
 
-@app.route("/producto/<path:identificador>", strict_slashes=False)
-@app.route("/productos/<path:identificador>/", strict_slashes=False)
-def producto(identificador):
-
-    try:
-        producto_encontrado = obtener_producto(identificador)
-
-        if producto_encontrado is None:
-            return render_template("404.html"), 404
-
-        return render_template(
-            "producto.html",
-            producto=producto_encontrado
-        )
-
-    except Exception:
-        app.logger.exception(
-            "Fallo en la ficha del producto: %s",
-            identificador
-        )
-        raise
-@app.route(
-    "/productos/<path:codigo>/",
-    strict_slashes=False
-)
 
 # ============================================================
 # REGISTRO, LOGIN, LOGOUT Y USUARIOS
