@@ -6192,3 +6192,284 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================
+   RUTA DEL PRODUCTO
+========================================= */
+
+.producto-ruta {
+    width: min(1200px, 94%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin: 25px auto 18px;
+    color: var(--texto-secundario, #687064);
+    font-size: .85rem;
+}
+
+.producto-ruta a {
+    color: var(--verde-musgo, #344b35);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.producto-ruta a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   FICHA PRINCIPAL DEL PRODUCTO
+========================================= */
+
+#producto {
+    width: min(1200px, 94%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: stretch;
+    gap: 35px;
+    margin: 20px auto 55px;
+    padding: 25px;
+    border: 1px solid var(--borde, #e2e5dc);
+    border-radius: 22px;
+    background: var(--tarjeta, #fff);
+    box-shadow: 0 8px 30px #263a2610;
+}
+
+
+/* =========================================
+   IMAGEN
+========================================= */
+
+#imagen_zona {
+    min-width: 0;
+    min-height: 420px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    background: #f2f3ed;
+}
+
+#imagen_zona img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    object-fit: contain;
+    transition: transform .3s ease;
+}
+
+#imagen_zona:hover img {
+    transform: scale(1.035);
+}
+
+
+/* =========================================
+   INFORMACIÓN DEL PRODUCTO
+========================================= */
+
+#informacio_producto {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 15px 10px;
+}
+
+.producto-etiqueta {
+    display: inline-block;
+    color: var(--verde-musgo, #344b35);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+#informacio_producto > h1 {
+    margin: 0;
+    color: var(--texto, #303a30);
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1.2;
+}
+
+#informacio_producto hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--borde, #e2e5dc);
+    margin: 2px 0;
+}
+
+#informacio_producto .producto_categoria {
+    margin: 0;
+    color: var(--texto-secundario, #687064);
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+#informacio_producto .descripcion {
+    margin: 0;
+    color: var(--texto-secundario, #687064);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   PRECIO Y STOCK
+========================================= */
+
+.producto-detalles {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.producto-detalles h1 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.producto-detalles .producto_precio {
+    color: var(--precio, #557342);
+    font-size: 1.65rem;
+    font-weight: 800;
+}
+
+.producto-detalles .producto_stock {
+    color: var(--texto-secundario, #687064);
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   BOTONES DE COMPRA
+========================================= */
+
+.producto-acciones {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.producto-acciones .agregar-carrito,
+.producto-acciones .agregar-favoritos {
+    width: 100%;
+    min-height: 47px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.producto-acciones .agregar-carrito {
+    background: var(--verde-musgo, #344b35);
+    color: #fff;
+}
+
+.producto-acciones .agregar-carrito:hover {
+    background: var(--verde-hover, #506b45);
+    transform: translateY(-2px);
+}
+
+.producto-acciones .agregar-favoritos {
+    border: 1px solid var(--borde, #e2e5dc);
+    background: #fff;
+    color: var(--verde-musgo, #344b35);
+}
+
+.producto-acciones .agregar-favoritos:hover {
+    border-color: var(--verde-musgo, #344b35);
+    background: #edf1e9;
+}
+
+
+/* =========================================
+   SEPARADOR
+========================================= */
+
+.producto-separador {
+    width: min(1200px, 94%);
+    height: 1px;
+    margin: 30px auto;
+    background: var(--borde, #e2e5dc);
+}
+
+
+/* =========================================
+   BOTÓN FLOTANTE DEL CHAT
+========================================= */
+
+#chat_btn {
+    z-index: 1000;
+    border-radius: 50%;
+    box-shadow: 0 5px 18px #17231735;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 800px) {
+    #producto {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 18px;
+    }
+
+    #imagen_zona,
+    #imagen_zona img {
+        min-height: 350px;
+    }
+
+    #informacio_producto {
+        padding: 12px 5px;
+    }
+}
+
+@media (max-width: 500px) {
+    .producto-ruta {
+        margin-top: 18px;
+        font-size: .78rem;
+    }
+
+    #producto {
+        width: 94%;
+        gap: 15px;
+        margin-bottom: 35px;
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    #imagen_zona,
+    #imagen_zona img {
+        min-height: 270px;
+    }
+
+    #informacio_producto {
+        gap: 12px;
+        padding: 10px 5px;
+    }
+
+    #informacio_producto > h1 {
+        font-size: 1.55rem;
+    }
+
+    #informacio_producto .descripcion {
+        font-size: .9rem;
+    }
+
+    .producto-detalles .producto_precio {
+        font-size: 1.4rem;
+    }
+}

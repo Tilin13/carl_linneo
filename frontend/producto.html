@@ -1,191 +1,308 @@
-	<!DOCTYPE html>
-	<html lang="es">
 
-	<head>
-		<meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="es">
 
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0"
-		>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-		<title>Linneo</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#344b35">
+    <meta name="description" content="{{ producto.nombre }} | Descubre este producto en Linneo.">
 
-		<link rel="stylesheet" href="/css/variables.css">
-	
-		<link
-			rel="icon"
-			type="image/png"
-			href="linneo_isotipo.png"
-		>
-	</head>
+    <title>{{ producto.nombre }} | Linneo</title>
+
+    <link rel="stylesheet" href="/css/variables.css">
+    <link rel="icon" type="image/png" href="/linneo_isotipo.png">
+</head>
+
+<body>
+
+    <!-- =========================================
+         ENCABEZADO GLOBAL
+    ========================================== -->
+
+    <header class="barra" id="barra_global">
+
+        <h2>Linneo</h2>
+
+        <button
+            class="button"
+            id="buscarbtn"
+            type="button"
+            aria-label="Buscar productos"
+        >
+            🔍
+        </button>
+
+        <button
+            class="button"
+            id="carritobtn"
+            type="button"
+            aria-label="Abrir carrito"
+        >
+            🛒
+        </button>
+
+        <div id="carrito_productos">
+            <h5 id="cantidad_productos"></h5>
+        </div>
+
+        <button
+            class="button"
+            id="menubtn"
+            type="button"
+            aria-label="Abrir menú"
+        >
+            ☰
+        </button>
+
+        <!-- BUSCADOR -->
+
+        <div id="busqueda_div">
+
+            <form action="/buscar" method="GET">
+
+                <input
+                    type="search"
+                    id="barra_busqueda"
+                    name="busqueda"
+                    placeholder="Buscar productos..."
+                    autocomplete="off"
+                >
+
+                <button class="button" type="submit">
+                    Buscar
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
 
 
+    <!-- =========================================
+         CONTENIDO PRINCIPAL
+    ========================================== -->
 
-	<body>
+    <main id="contenido_principal">
 
-		<header class="barra" id="barra_global">
+        <!-- RUTA DE NAVEGACIÓN -->
 
-			<h2>Linneo</h2>
+        <div class="producto-ruta">
+            <a href="/catalogo">Catálogo</a>
+            <span>/</span>
+            <span>{{ producto.categoria }}</span>
+            <span>/</span>
+            <span>{{ producto.nombre }}</span>
+        </div>
 
 
-			<button
-				class="button"
-				id="buscarbtn"
-				type="button"
-			>
-				🔍︎
-			</button>
+        <!-- =====================================
+             FICHA DEL PRODUCTO
+        ====================================== -->
 
-			<button
-				class="button"
-				id="carritobtn"
-				type="button"
-			>
-				🛒
-			</button>
-			<div id="carrito_productos" >
-				<h5 id="cantidad_productos"></h5>
-			</div>
+        <section id="producto">
 
-			<button
-				class="button"
-				id="menubtn"
-				type="button"
-			>
-				☰
-			</button>
-			
-			<div id="busqueda_div">
-				<form action="/buscar" method="GET">
+            <!-- IMAGEN DEL PRODUCTO -->
 
-				<input
-					type="search"
-					id="barra_busqueda"
-					name="busqueda"
-					placeholder="Buscar productos..."
-					autocomplete="off"
-				>
+            <div id="imagen_zona">
 
-				<button
-					class="button"
-					type="submit"
-				>
-					Buscar
-				</button>
+                <img
+                    src="{{ url_for(
+                        'imagenes',
+                        nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
+                    ) }}"
+                    alt="{{ producto.nombre }}"
+                    loading="eager"
+                >
 
-			</form>
+            </div>
 
-			</div>
-			
 
-		</header>
+            <!-- INFORMACIÓN DEL PRODUCTO -->
 
-		<main>
-			
-		</main>
-		<div id="producto">
-			<div id="imagen_zona">
-				<img 
-					src="{{ url_for(
-								'imagenes',
-								nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
-							) }}"	
-				>
-			
-			</div>
-			<div id="informacio_producto">
-				<h1>{{producto.nombre}}</h1>
-				<hr>
-				<h2>categoria: {{producto.categoria}}</h2>
-				<p class="descripcion">{{producto.descripcion}}</p>
-				<hr>
-			
-				<div>
-					<h1>Precio: {{producto.precio_venta}}</h1>
-					<h1 class="producto_stock">Stock: {{producto.stock}}</h1>
-					<div class="disponibilidad_favicon">
-					</div>
+            <div id="informacio_producto">
 
-				</div>
-				<button
-					class="agregar-carrito button"
-					type="button"
-					data-producto-nombre="{{ producto.nombre }}"
-					data-producto-precio="{{ producto.precio_venta }}"
-				> Agregar al carrito
-				</button>
-				<button 
-					class="agregar-favoritos button"
-					type="class"
-					data-producto-nombre="{{producto.nombre}}"
-					data-producto-precio="{{producto.precio_venta}}"
-				>Agregar a favoritos
-				</button>
-			</div>
-		</div>
-		<button id="chat_btn" class="button">💬</button>
-		<hr>
-		
-		
-	
+                <span class="producto-etiqueta">
+                    COLECCIÓN LINNEO
+                </span>
 
-		<nav class="barra" id="carrito_bar">
-			<h1>CARRITO</h1>
-			<div id="mostrar_productos">
-			<h3>Producto</h3>
-			<h3 id="contenido_carrito"></h3>
-			<h3>Precio</h3>
-			<h3 id="productos_carrito_precio"></h3>	
-			</div>
-			<div>
-				<h2>Descuentos</h2>
-				<h2>Subtotal</h2>
-			</div>
-			<button class="button" type="button" id="comprar_carrito_btn">
-				Comprar
-			</button>
-			
-				
-		</nav>
-		<nav class="barra" id="menu_bar">
+                <h1>{{ producto.nombre }}</h1>
 
-			<button
-				id="atras_menu"
-				type="button"
-				class="button"
-			>
-				↚
-			</button>
-			<div>
-				<a
-					class="text_menu"
-					href="/catalogo"
-				>
-					Catálogo
-				</a>
-			</div>
-			<div>
-				<a
-					class="text_menu"-
-					href="#contacto"
-				>
-					Contáctanos
-				</a>
-			</div>
-			<div>
-				<a
-					class="text_menu"
-					href="/informacion"
-				>
-					¿Quiénes somos?
-				</a>
-			</div>
+                <hr>
 
-		</nav>
+                <h2 class="producto_categoria">
+                    Categoría: {{ producto.categoria }}
+                </h2>
 
-		<script src="/js/main.js"></script>
+                <p class="descripcion">
+                    {{ producto.descripcion }}
+                </p>
 
-	</body>
+                <hr>
 
-	</html>
+                <!-- PRECIO Y DISPONIBILIDAD -->
+
+                <div class="producto-detalles">
+
+                    <h1 class="producto_precio">
+                        Precio: ${{ producto.precio_venta }}
+                    </h1>
+
+                    <h1 class="producto_stock">
+                        Stock: {{ producto.stock }}
+                    </h1>
+
+                    <div class="disponibilidad_favicon"></div>
+
+                </div>
+
+
+                <!-- BOTONES DE COMPRA -->
+
+                <div class="producto-acciones">
+
+                    <button
+                        class="agregar-carrito button"
+                        type="button"
+                        data-producto-nombre="{{ producto.nombre }}"
+                        data-producto-precio="{{ producto.precio_venta }}"
+                    >
+                        🛒 Agregar al carrito
+                    </button>
+
+                    <button
+                        class="agregar-favoritos button"
+                        type="button"
+                        data-producto-nombre="{{ producto.nombre }}"
+                        data-producto-precio="{{ producto.precio_venta }}"
+                        aria-label="Agregar a favoritos"
+                    >
+                        ♡ Agregar a favoritos
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================
+         BOTÓN FLOTANTE DEL CHAT
+    ========================================== -->
+
+    <button
+        id="chat_btn"
+        class="button"
+        type="button"
+        aria-label="Abrir asistente virtual"
+        title="Hablar con Linneo"
+    >
+        💬
+    </button>
+
+
+    <!-- =========================================
+         SEPARADOR
+    ========================================== -->
+
+    <div class="producto-separador"></div>
+
+
+    <!-- =========================================
+         PANEL DEL CARRITO
+    ========================================== -->
+
+    <nav
+        class="barra"
+        id="carrito_bar"
+        aria-label="Carrito de compras"
+    >
+
+        <h1>CARRITO</h1>
+
+        <div id="mostrar_productos">
+
+            <h3>Producto</h3>
+
+            <h3 id="contenido_carrito"></h3>
+
+            <h3>Precio</h3>
+
+            <h3 id="productos_carrito_precio"></h3>
+
+        </div>
+
+        <div>
+
+            <h2>Descuentos</h2>
+
+            <h2>Subtotal</h2>
+
+        </div>
+
+        <button
+            class="button"
+            type="button"
+            id="comprar_carrito_btn"
+        >
+            Comprar
+        </button>
+
+    </nav>
+
+
+    <!-- =========================================
+         MENÚ PRINCIPAL
+    ========================================== -->
+
+    <nav
+        class="barra"
+        id="menu_bar"
+        aria-label="Menú principal"
+    >
+
+        <button
+            id="atras_menu"
+            type="button"
+            class="button"
+            aria-label="Cerrar menú"
+        >
+            ↚
+        </button>
+
+        <div>
+            <a class="text_menu" href="/catalogo">
+                Catálogo
+            </a>
+        </div>
+
+        <div>
+            <a class="text_menu" href="/contacto">
+                Contáctanos
+            </a>
+        </div>
+
+        <div>
+            <a class="text_menu" href="/informacion">
+                ¿Quiénes somos?
+            </a>
+        </div>
+
+    </nav>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="/js/main.js"></script>
+
+</body>
+
+</html>
