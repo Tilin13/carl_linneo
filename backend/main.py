@@ -3313,25 +3313,66 @@ def escoger_productos_azar():
     finally:
         conexion.close()
 
+def obtener_producto(identificador):
+    """
+    Busca un producto primero por su código y después
+    por su nombre exacto.
+    """
 
-def buscar_productos(texto):
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
     try:
-        filas = conexion.execute(
+        # Primero buscar por código.
+        fila = conexion.execute(
             """
-            SELECT * FROM productos
-            WHERE nombre LIKE ? OR categoria LIKE ? OR codigo LIKE ?
-            ORDER BY nombre COLLATE NOCASE ASC
+            SELECT *
+            FROM productos
+            WHERE codigo = ?
+            LIMIT 1
             """,
-            (f"%{texto}%", f"%{texto}%", f"%{texto}%"),
-        ).fetchall()
+            (identificador,),
+        ).fetchone()
 
-        return [dict(fila) for fila in filas]
+        # Si no existe, buscar por nombre.
+        if fila is None:
+            fila = conexion.execute(
+                """
+                SELECT *
+                FROM productos
+                WHERE nombre = ?
+                LIMIT 1
+                """,
+                (identificador,),
+            ).fetchone()
+
+        return dict(fila) if fila is not None else None
 
     finally:
         conexion.close()
+
+
+@app.route(
+    "/producto/<path:identificador>",
+    strict_slashes=False
+)
+@app.route(
+    "/productos/<path:identificador>/",
+    strict_slashes=False
+)
+def producto(identificador):
+
+    producto_encontrado = obtener_producto(
+        identificador
+    )
+
+    if producto_encontrado is None:
+        return render_template("404.html"), 404
+
+    return render_template(
+        "producto.html",
+        producto=producto_encontrado
+    )
 
 
 @app.route("/buscar", methods=["GET"])
