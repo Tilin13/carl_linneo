@@ -5384,9 +5384,376 @@ a {
     .botones_catalogo {
         transition: none;
     }
+/* =========================================
+   BUSCADOR Y RESULTADOS
+========================================= */
+
+.busqueda-portada {
+    min-height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 22px;
+    margin: 25px auto;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #344b35, #647b50);
+    color: #fff;
+    text-align: center;
+}
+
+.busqueda-portada-contenido {
+    max-width: 650px;
+}
+
+.busqueda-etiqueta,
+.chatmenu-etiqueta {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    opacity: .8;
+}
+
+.busqueda-portada h1,
+.chatmenu-portada h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+.busqueda-portada p {
+    margin: 0;
+    line-height: 1.7;
+    opacity: .9;
+}
+
+#resultados {
+    width: min(1200px, 94%);
+    margin: 35px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+#resultados .tarjeta_producto {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--borde, #e2e5dc);
+    border-radius: 17px;
+    background: var(--tarjeta, #fff);
+    box-shadow: 0 5px 18px #263a2610;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#resultados .tarjeta_producto:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px #263a2620;
+}
+
+#resultados .producto_imagen {
+    height: 210px;
+    overflow: hidden;
+    background: #f2f3ed;
+}
+
+#resultados .producto_imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#resultados .producto_info {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 17px;
+}
+
+#resultados .producto_info h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+#resultados .producto-enlace {
+    color: var(--verde-musgo, #344b35);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#resultados .producto-enlace:hover {
+    text-decoration: underline;
+}
+
+#resultados .producto_info p {
+    margin: 0;
+    font-size: .9rem;
+}
+
+#resultados .producto_precio {
+    color: var(--precio, #557342);
+    font-weight: 800;
+}
+
+#resultados .agregar-carrito {
+    width: 100%;
+    margin-top: 8px;
+}
+
+#resultados .sin-productos {
+    grid-column: 1 / -1;
+    padding: 35px;
+    border-radius: 15px;
+    background: var(--tarjeta, #fff);
+    text-align: center;
+}
+
+
+/* =========================================
+   PORTADA DEL CHATMENU
+========================================= */
+
+.chatmenu-portada {
+    width: min(760px, 92%);
+    margin: 65px auto;
+    padding: 45px 30px;
+    border: 1px solid var(--borde, #e2e5dc);
+    border-radius: 22px;
+    background: var(--tarjeta, #fff);
+    box-shadow: 0 10px 35px #263a2610;
+    text-align: center;
+}
+
+.chatmenu-portada-icono {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #e9efe3;
+    font-size: 2rem;
+}
+
+.chatmenu-etiqueta {
+    color: var(--verde-musgo, #344b35);
+}
+
+.chatmenu-portada .texto_normal {
+    max-width: 550px;
+    margin: 12px auto;
+    line-height: 1.7;
+    color: var(--texto-secundario, #687064);
+}
+
+.chatmenu-indicacion {
+    margin-top: 25px;
+    color: var(--verde-musgo, #344b35);
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   CHATBOT
+========================================= */
+
+#chat_box {
+    overflow: hidden;
+    border: 1px solid var(--borde, #e2e5dc);
+    border-radius: 20px;
+    background: var(--tarjeta, #fff);
+    box-shadow: 0 15px 45px #17231730;
+}
+
+#chat_box[hidden] {
+    display: none !important;
+}
+
+.chat_encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px;
+    background: var(--verde-musgo, #344b35);
+    color: #fff;
+}
+
+.chat_identidad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat_avatar {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffffff25;
+    font-size: 1.35rem;
+}
+
+.chat_info h2 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+}
+
+.chat_info > span {
+    font-size: .78rem;
+    opacity: .85;
+}
+
+.estado_online {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: #8fd18b;
+}
+
+.chat_cerrar {
+    width: 35px;
+    height: 35px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff20;
+    color: #fff;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.chat_cerrar:hover {
+    background: #ffffff38;
+}
+
+#historial_mensajes {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f7f8f4;
+}
+
+.mensaje_asistente {
+    max-width: 85%;
+    align-self: flex-start;
+    padding: 13px 16px;
+    border: 1px solid #e6e9df;
+    border-radius: 5px 16px 16px 16px;
+    background: #fff;
+    color: var(--texto, #303a30);
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+#form_chat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border-top: 1px solid var(--borde, #e2e5dc);
+    background: #fff;
+}
+
+#bar_mensajes {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--borde, #dfe3d9);
+    border-radius: 25px;
+    outline: none;
+    background: #f8f9f6;
+}
+
+#bar_mensajes:focus {
+    border-color: var(--verde-musgo, #344b35);
+}
+
+#enviar_mensaje_btn {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--verde-musgo, #344b35);
+    color: #fff;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+#enviar_mensaje_btn:hover {
+    background: var(--verde-hover, #506b45);
+}
+
+#chat_btn {
+    z-index: 1000;
+    border-radius: 50%;
+    box-shadow: 0 5px 18px #17231735;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+    #resultados {
+        width: 94%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    #resultados .producto_imagen {
+        height: 155px;
+    }
+
+    #resultados .producto_info {
+        padding: 12px;
+    }
+
+    #resultados .producto_info h2 {
+        font-size: .95rem;
+    }
+
+    #resultados .producto_info p {
+        font-size: .8rem;
+    }
+
+    .busqueda-portada {
+        min-height: 190px;
+        margin: 18px auto;
+        padding: 25px 16px;
+    }
+
+    .chatmenu-portada {
+        margin: 30px auto;
+        padding: 30px 18px;
+    }
+
+    #chat_box {
+        max-width: calc(100vw - 24px);
+    }
+
+    #historial_mensajes {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    #resultados {
+        grid-template-columns: 1fr;
+    }
+}
+
 
     #productos .tarjeta_producto:hover,
     #menu_bar .text_menu:hover {
         transform: none;
     }
 }
+

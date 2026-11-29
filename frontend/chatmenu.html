@@ -7,9 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <meta name="theme-color" content="#344b35">
-    <meta name="description" content="Linneo, tu asistente virtual para descubrir productos.">
+    <meta name="description" content="Linneo, tu asistente virtual para descubrir productos y resolver tus dudas.">
 
     <title>Linneo | Asistente virtual</title>
 
@@ -113,9 +112,17 @@
 
     <main id="contenido_principal">
 
-        <section class="panel">
+        <section class="panel chatmenu-portada">
 
-            <h1>Bienvenido a Linneo</h1>
+            <div class="chatmenu-portada-icono">
+                🌿
+            </div>
+
+            <span class="chatmenu-etiqueta">
+                ASISTENTE VIRTUAL LINNEO
+            </span>
+
+            <h1>¿En qué podemos ayudarte?</h1>
 
             <p class="texto_normal">
                 Descubre nuestra colección y encuentra
@@ -123,8 +130,12 @@
             </p>
 
             <p class="texto_normal">
-                ¿Necesitas ayuda? Nuestro asistente virtual
-                está disponible para orientarte.
+                Nuestro asistente virtual está disponible
+                para orientarte y resolver tus dudas.
+            </p>
+
+            <p class="chatmenu-indicacion">
+                Pulsa el botón de conversación para comenzar.
             </p>
 
         </section>
@@ -193,8 +204,6 @@
             aria-relevant="additions"
             aria-label="Historial de conversación"
         >
-
-            <!-- MENSAJE DE BIENVENIDA -->
 
             <div class="mensaje_asistente">
                 ¡Hola! Soy Linneo, tu asistente virtual. 🌿
