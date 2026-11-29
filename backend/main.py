@@ -3415,43 +3415,6 @@ def escoger_productos_azar():
     finally:
         conexion.close()
 
-def obtener_producto(identificador):
-    """
-    Busca un producto primero por su código y después
-    por su nombre exacto.
-    """
-
-    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
-    conexion.row_factory = sqlite3.Row
-
-    try:
-        # Primero buscar por código.
-        fila = conexion.execute(
-            """
-            SELECT *
-            FROM productos
-            WHERE codigo = ?
-            LIMIT 1
-            """,
-            (identificador,),
-        ).fetchone()
-
-        # Si no existe, buscar por nombre.
-        if fila is None:
-            fila = conexion.execute(
-                """
-                SELECT *
-                FROM productos
-                WHERE nombre = ?
-                LIMIT 1
-                """,
-                (identificador,),
-            ).fetchone()
-
-        return dict(fila) if fila is not None else None
-
-    finally:
-        conexion.close()
 @app.route(
     "/producto/<path:identificador>",
     strict_slashes=False
@@ -3613,10 +3576,7 @@ def catalogo(categoria=None):
 @app.route("/imagenes/<path:nombre_archivo>")
 def imagenes(nombre_archivo):
     return send_from_directory(IMAGENES_DIR, nombre_archivo)
-
-def obtener_producto(codigo):
-    """Obtiene un producto mediante su código único."""
-
+def obtener_producto(identificador):
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
@@ -3628,36 +3588,51 @@ def obtener_producto(codigo):
             WHERE codigo = ?
             LIMIT 1
             """,
-            (codigo,),
+            (identificador,),
         ).fetchone()
 
-        return dict(fila) if fila is not None else None
+        if fila is None:
+            fila = conexion.execute(
+                """
+                SELECT *
+                FROM productos
+                WHERE nombre = ?
+                LIMIT 1
+                """,
+                (identificador,),
+            ).fetchone()
+
+        return dict(fila) if fila else None
 
     finally:
         conexion.close()
 
 
+@app.route("/producto/<path:identificador>", strict_slashes=False)
+@app.route("/productos/<path:identificador>/", strict_slashes=False)
+def producto(identificador):
+
+    try:
+        producto_encontrado = obtener_producto(identificador)
+
+        if producto_encontrado is None:
+            return render_template("404.html"), 404
+
+        return render_template(
+            "producto.html",
+            producto=producto_encontrado
+        )
+
+    except Exception:
+        app.logger.exception(
+            "Fallo en la ficha del producto: %s",
+            identificador
+        )
+        raise
 @app.route(
     "/productos/<path:codigo>/",
     strict_slashes=False
 )
-def producto_dos(codigo):
-
-    producto_encontrado = obtener_producto(codigo)
-
-    if producto_encontrado is None:
-        return render_template("404.html"), 404
-
-    ficha = db.session.get(
-        DetalleProducto,
-        codigo
-    )
-
-    return render_template(
-        "producto.html",
-        producto=producto_encontrado,
-        ficha=ficha
-    )
 
 # ============================================================
 # REGISTRO, LOGIN, LOGOUT Y USUARIOS
