@@ -1,509 +1,714 @@
-	<!DOCTYPE html>
-	<html lang="es">
 
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport"
-      content="width=device-width, initial-scale=1">
-		<meta name="csrf-token" content="{{ csrf_token() }}">
+<!DOCTYPE html>
+<html lang="es">
 
-		<title>Linneo</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-		<link rel="stylesheet" href="/css/variables.css">
-	
-		<link
-			rel="icon"
-			type="image/png"
-			href="linneo_isotipo.png"
-		>
-	</head>
+    <meta name="theme-color" content="#344b35">
+    <meta name="description" content="Linneo, tienda de historia natural, piezas entomológicas, minerales y fósiles.">
 
+    <title>Linneo | Historia Natural</title>
 
+    <link rel="stylesheet" href="/css/variables.css">
 
-	<body>
+    <link
+        rel="icon"
+        type="image/png"
+        href="linneo_isotipo.png"
+    >
+</head>
 
-		<header class="barra" id="barra_global">
+<body>
 
-			<h2>Linneo</h2>
+    <!-- =================================
+         BARRA PRINCIPAL
+    ================================== -->
 
+    <header class="barra" id="barra_global">
 
-			<button
-				class="button"
-				id="buscarbtn"
-				type="button"
-			>
-				🔍︎
-			</button>
+        <h2>Linneo</h2>
 
-			<button
-				class="button"
-				id="carritobtn"
-				type="button"
-			>
-				🛒
-			</button>
-			<div id="carrito_productos" >
-				<h5 id="cantidad_productos"></h5>
-			</div>
-			<button
-			class="button"
-			id="favoritos_btn"
-			type="button"
-			aria-label="Abrir favoritos"
-			aria-controls="favoritos_bar"
-			aria-expanded="false"
-			>
-				♡
-			</button>
-
-			<button
-				class="button"
-				id="menubtn"
-				type="button"
-			>
-				☰
-			</button>
-		{% if current_user.is_authenticated %}
-
-    <span>
-        Hola, {{ current_user.username }}
-    </span>
-
-    <a href="{{ url_for('mi_cuenta') }}">
-        Mi cuenta
-    </a>
-
-    <form action="{{ url_for('cerrar_sesion') }}"
-          method="POST">
-
-        <input type="hidden"
-               name="csrf_token"
-               value="{{ csrf_token() }}">
-
-        <button type="submit">
-            Cerrar sesión
+        <button
+            class="button"
+            id="buscarbtn"
+            type="button"
+            aria-label="Buscar productos"
+        >
+            🔍︎
         </button>
 
-    </form>
+        <button
+            class="button"
+            id="carritobtn"
+            type="button"
+            aria-label="Abrir carrito"
+        >
+            🛒
+        </button>
 
-{% else %}
+        <div id="carrito_productos">
+            <h5 id="cantidad_productos"></h5>
+        </div>
 
-    <a href="{{ url_for('login') }}">
-        Iniciar sesión
-    </a>
+        <button
+            class="button"
+            id="favoritos_btn"
+            type="button"
+            aria-label="Abrir favoritos"
+            aria-controls="favoritos_bar"
+            aria-expanded="false"
+        >
+            ♡
+        </button>
 
-    <a href="{{ url_for('registrarse') }}">
-        Registrarse
-    </a>
+        <button
+            class="button"
+            id="menubtn"
+            type="button"
+            aria-label="Abrir menú"
+        >
+            ☰
+        </button>
 
-{% endif %}
-			<div id="busqueda_div">
-				<form action="/buscar" method="GET">
+        <!-- Sesión del usuario -->
 
-				<input
-					type="search"
-					id="barra_busqueda"
-					name="busqueda"
-					placeholder="Buscar productos..."
-					autocomplete="off"
-				>
+        {% if current_user.is_authenticated %}
 
-				<button
-					class="button"
-					type="submit"
-				>
-					Buscar
-				</button>
-			</form>
-			
+            <span class="usuario-saludo">
+                Hola, {{ current_user.username }}
+            </span>
 
-			</div>
-			
+            <a class="enlace-cuenta" href="{{ url_for('mi_cuenta') }}">
+                Mi cuenta
+            </a>
 
-		</header>
+            <form
+                class="form-cerrar-sesion"
+                action="{{ url_for('cerrar_sesion') }}"
+                method="POST"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
 
-		<main>
+                <button type="submit" class="button">
+                    Cerrar sesión
+                </button>
+            </form>
 
-			<div id="tarjeta_logo">
-				<img
-				src="tarjeta2.png"
-				alt="tarjeta"
-				>
-			
-			</div>
+        {% else %}
 
-		</main>
-		<nav id="novedades_bar">
-			<h1>NOVEDADES</h1>
-			
-			<div>
-				<img
-				 id="imagen" src="novedades/1.jpg" alt="novedad actual" height="100" width="120"
-				>
-				<button class="button" id="atras_novedades">➡⬅️</button>
-				<button class="button" id="adelante_novedades">⬅️</button>
-				<p id="contador">1</p>
-			</div>
-			<div>
-			</div>
-		</nav>
-		<button id="chat_btn" class="button">💬</button>
+            <a class="enlace-cuenta" href="{{ url_for('login') }}">
+                Iniciar sesión
+            </a>
 
-<!-- PANEL DEL CARRITO -->
-<nav id="carrito_bar" class="barra">
+            <a class="enlace-registro" href="{{ url_for('registrarse') }}">
+                Registrarse
+            </a>
 
-    <h1>MI CARRITO</h1>
+        {% endif %}
 
-    <table>
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th>Cantidad</th>
-                <th>Precio</th>
-                <th>Eliminar</th>
-            </tr>
-        </thead>
+        <!-- Buscador -->
 
-        <tbody id="lista_carrito">
-            <tr>
-                <td colspan="4">El carrito está vacío.</td>
-            </tr>
-        </tbody>
-    </table>
+        <div id="busqueda_div">
 
-    <h3>
-        Subtotal:
-        <span id="subtotal_carrito">$0.00</span>
-    </h3>
+            <form action="/buscar" method="GET">
+
+                <input
+                    type="search"
+                    id="barra_busqueda"
+                    name="busqueda"
+                    placeholder="Buscar productos..."
+                    autocomplete="off"
+                >
+
+                <button class="button" type="submit">
+                    Buscar
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- =================================
+         PORTADA
+    ================================== -->
+
+    <main>
+
+        <div id="tarjeta_logo">
+
+            <img
+                src="tarjeta2.png"
+                alt="Linneo - Historia natural"
+            >
+
+        </div>
+
+    </main>
+
+
+    <!-- =================================
+         NOVEDADES
+    ================================== -->
+
+    <nav id="novedades_bar" aria-label="Novedades">
+
+        <h1>NOVEDADES</h1>
+
+        <div class="novedades-contenido">
+
+            <button
+                class="button"
+                id="atras_novedades"
+                type="button"
+                aria-label="Novedad anterior"
+            >
+                ➡⬅️
+            </button>
+
+            <img
+                id="imagen"
+                src="novedades/1.jpg"
+                alt="Novedad actual"
+                height="100"
+                width="120"
+            >
+
+            <button
+                class="button"
+                id="adelante_novedades"
+                type="button"
+                aria-label="Novedad siguiente"
+            >
+                ⬅️
+            </button>
+
+            <p id="contador">1</p>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =================================
+         BOTÓN DEL CHAT
+    ================================== -->
 
     <button
-        type="button"
-        id="comprar_carrito_btn"
+        id="chat_btn"
         class="button"
+        type="button"
+        aria-label="Abrir chat"
     >
-        Comprar
+        💬
     </button>
 
-    <button
-        type="button"
-        id="cerrar_carrito"
-        class="button"
+
+    <!-- =================================
+         PANEL DEL CARRITO
+    ================================== -->
+
+    <nav id="carrito_bar" class="barra" aria-label="Mi carrito">
+
+        <h1>MI CARRITO</h1>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Eliminar</th>
+                </tr>
+            </thead>
+
+            <tbody id="lista_carrito">
+
+                <tr>
+                    <td colspan="4">
+                        El carrito está vacío.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <h3>
+            Subtotal:
+            <span id="subtotal_carrito">$0.00</span>
+        </h3>
+
+        <button
+            type="button"
+            id="comprar_carrito_btn"
+            class="button"
+        >
+            Comprar
+        </button>
+
+        <button
+            type="button"
+            id="cerrar_carrito"
+            class="button"
+        >
+            Cerrar carrito
+        </button>
+
+    </nav>
+
+
+    <!-- =================================
+         PANEL DE FAVORITOS
+    ================================== -->
+
+    <nav
+        id="favoritos_bar"
+        class="barra"
+        aria-label="Mis favoritos"
     >
-        Cerrar carrito
-    </button>
 
-</nav>
+        <h1>MIS FAVORITOS</h1>
 
-<!-- PANEL DE FAVORITOS -->
-<nav id="favoritos_bar" class="barra" aria-label="Mis favoritos">
+        <table>
 
-    <h1>MIS FAVORITOS</h1>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Eliminar</th>
+                </tr>
+            </thead>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th>Cantidad</th>
-                <th>Precio</th>
-                <th>Eliminar</th>
-            </tr>
-        </thead>
+            <tbody id="contenido_favoritos">
 
-        <tbody id="contenido_favoritos">
-            <tr>
-                <td colspan="4">
-                    No tienes productos favoritos.
-                </td>
-            </tr>
-        </tbody>
-    </table>
+                <tr>
+                    <td colspan="4">
+                        No tienes productos favoritos.
+                    </td>
+                </tr>
 
-    <h3>
-        Subtotal:
-        <span id="subtotal_favoritos">$0.00</span>
-    </h3>
+            </tbody>
 
-    <button
-        type="button"
-        id="comprar_favoritos_btn"
-        class="button"
-    >
-        Comprar
-    </button>
+        </table>
 
-    <button
-        type="button"
-        id="cerrar_favoritos"
-        class="button"
-    >
-        Cerrar favoritos
-    </button>
+        <h3>
+            Subtotal:
+            <span id="subtotal_favoritos">$0.00</span>
+        </h3>
 
-</nav>
+        <button
+            type="button"
+            id="comprar_favoritos_btn"
+            class="button"
+        >
+            Comprar
+        </button>
 
-		<hr>
-		<h1 class="centrado">Productos</h1>
-		<section id="productos">
-		
-			{% for producto in productos %}
+        <button
+            type="button"
+            id="cerrar_favoritos"
+            class="button"
+        >
+            Cerrar favoritos
+        </button>
 
-				<article
-					class="tarjeta_producto"
-					data-categoria="{{ producto.categoria }}"
-					data-nombre="{{ producto.nombre }}"
-					data-precio="{{ producto.precio_venta }}"
-				>
+    </nav>
 
-				<div class="producto_imagen">
 
-					<img
-						src="{{ url_for(
-							'imagenes',
-							nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
-						) }}"
-						alt="{{ producto.nombre }}"
-					>
+    <!-- =================================
+         PRODUCTOS DESTACADOS
+    ================================== -->
+
+    <hr>
+
+    <h1 class="centrado">
+        Nuestros productos
+    </h1>
+
+    <section id="productos">
+
+        {% for producto in productos %}
+
+            <article
+                class="tarjeta_producto"
+                data-categoria="{{ producto.categoria }}"
+                data-nombre="{{ producto.nombre }}"
+                data-precio="{{ producto.precio_venta }}"
+            >
+
+                <div class="producto_imagen">
+
+                    <img
+                        src="{{ url_for(
+                            'imagenes',
+                            nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
+                        ) }}"
+                        alt="{{ producto.nombre }}"
+                    >
+
+                </div>
+
+                <div class="producto_info">
+
+                    <h2>{{ producto.nombre }}</h2>
+
+                    <a href="/producto/{{ producto.nombre.replace(' ', '%20') }}">
+                        Ver producto
+                    </a>
+
+                    <p class="producto_categoria">
+                        Categoría: {{ producto.categoria }}
+                    </p>
+
+                    <p class="producto_precio">
+                        Precio: ${{ producto.precio_venta }}
+                    </p>
+
+                    <p class="producto_stock">
+                        Stock: {{ producto.stock }}
+                    </p>
+
+                    <div class="disponibilidad_favicon"></div>
+
+                    <button
+                        class="agregar-carrito button"
+                        type="button"
+                        data-producto-id="{{ producto.codigo }}"
+                        data-producto-nombre="{{ producto.nombre }}"
+                        data-producto-precio="{{ producto.precio_venta }}"
+                        data-producto-stock="{{ producto.stock }}"
+                    >
+                        Agregar al carrito
+                    </button>
+
+                    <button
+                        class="favoritos_ button"
+                        type="button"
+                        data-producto-id="{{ producto.codigo }}"
+                        data-producto-nombre="{{ producto.nombre }}"
+                        data-producto-precio="{{ producto.precio_venta }}"
+                        data-producto-stock="{{ producto.stock }}"
+                        aria-label="Agregar a favoritos"
+                        aria-pressed="false"
+                    >
+                        ♡
+                    </button>
+
+                </div>
+
+            </article>
+
+        {% else %}
+
+            <p class="sin-productos">
+                No hay productos disponibles.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- =================================
+         CATEGORÍAS
+    ================================== -->
+
+    <section id="categorias_portada">
+
+        <h1>
+            Explora nuestras colecciones
+        </h1>
+
+        <a
+            class="botones_catalogo"
+            href="{{ url_for('catalogo', categoria='Mariposas') }}"
+        >
+            Mariposas
+        </a>
+
+        <a
+            class="botones_catalogo"
+            href="{{ url_for('catalogo', categoria='Escarabajos') }}"
+        >
+            Escarabajos
+        </a>
+
+        <a
+            class="botones_catalogo"
+            href="{{ url_for('catalogo', categoria='Odonatos') }}"
+        >
+            Odonatos
+        </a>
+
+        <a
+            class="botones_catalogo"
+            href="{{ url_for('catalogo', categoria='Fosiles') }}"
+        >
+            Fósiles
+        </a>
+
+        <a
+            class="botones_catalogo"
+            href="{{ url_for('catalogo', categoria='Esqueletos') }}"
+        >
+            Esqueletos
+        </a>
+
+        <a
+            class="botones_catalogo"
+            href="{{ url_for('catalogo', categoria='Minerales') }}"
+        >
+            Minerales
+        </a>
+
+    </section>
+
+
+    <!-- =================================
+         CATÁLOGO COMPLETO
+    ================================== -->
+
+    <section class="catalogo-encabezado">
+
+        <h1>
+            REVISA EL CATÁLOGO COMPLETO
+        </h1>
+
+        <a
+            class="button"
+            href="{{ url_for('catalogo') }}"
+        >
+            Catálogo completo
+        </a>
+
+    </section>
+
+
+    <hr>
+
+
+    <!-- =================================
+         INFORMACIÓN Y CUIDADOS
+    ================================== -->
+
+    <section class="informacion-pagina">
+
+        <div class="informacion-encabezado">
+
+            <h1 class="centrado">
+                Cuidados de las piezas entomológicas y minerales
+            </h1>
+
+            <p class="texto_normal">
+                Para que nuestras hermosas piezas duren varios años
+                decorando y divulgando la ciencia, es necesario
+                conocer algunos cuidados para conservarlas.
+            </p>
+
+        </div>
+
+        <div class="informacion-cuidados">
+
+            <article class="informacion-seccion">
+
+                <h2>
+                    1. Mantener lejos de la humedad
+                </h2>
+
+                <p>
+                    Evitar mojar las piezas y no retirar los agentes
+                    desecantes de sílica que ya vienen incluidos.
+                </p>
+
+            </article>
+
+            <article class="informacion-seccion">
+
+                <h2>
+                    2. Mantenerlas lejos de la luz
+                </h2>
+
+                <p>
+                    Evitar exponerlas por largos periodos de tiempo
+                    a la luz directa del sol o luces ultravioletas,
+                    ya que pueden decolorar las piezas.
+                </p>
+
+            </article>
+
+            <article class="informacion-seccion">
+
+                <h2>
+                    3. No abrirlas
+                </h2>
+
+                <p>
+                    Evitar abrir los cuadros, ya que al hacerlo
+                    pueden entrar hongos y humedad que arruinan
+                    las piezas.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         CÓMO COMPRAR
+    ================================== -->
+
+    <nav class="barra" id="compra_tarjeta">
+
+        <h1>
+            ¿Cómo realizar una compra?
+        </h1>
+
+        <div class="pasos_compra">
+
+            <div class="paso">
+
+                <h1 class="h1_redondos">1</h1>
+
+                <h3>
+                    Escoge los productos de tu elección en el carrito
+                </h3>
 
             </div>
 
-            <div class="producto_info">
+            <div class="paso">
 
-                <h2>{{ producto.nombre }}</h2>
+                <h1 class="h1_redondos">2</h1>
 
-                <a href="/producto/{{ producto.nombre.replace(' ', '%20') }}">
-                    Ver producto
-                </a>
+                <h3>
+                    Inicia sesión o crea una cuenta
+                </h3>
 
-                <p class="producto_categoria">
-                    Categoría: {{ producto.categoria }}
-                </p>
+            </div>
 
-                <p class="producto_precio">
-                    Precio: ${{ producto.precio_venta }}
-                </p>
+            <div class="paso">
 
-                <p class="producto_stock">
-                    Stock: {{ producto.stock }}
-                </p>
-                <div class="disponibilidad_favicon">
-				</div>
+                <h1 class="h1_redondos">3</h1>
 
-<button
-    class="agregar-carrito button"
-    type="button"
-    data-producto-id="{{ producto.codigo }}"
-    data-producto-nombre="{{ producto.nombre }}"
-    data-producto-precio="{{ producto.precio_venta }}"
-    data-producto-stock="{{ producto.stock }}"
->
-    Agregar al carrito
-</button>
+                <h3>
+                    Escoge el método y dirección de envío
+                </h3>
 
-<button
-    class="favoritos_ button"
-    type="button"
-    data-producto-id="{{ producto.codigo }}"
-    data-producto-nombre="{{ producto.nombre }}"
-    data-producto-precio="{{ producto.precio_venta }}"
-    data-producto-stock="{{ producto.stock }}"
-    aria-label="Agregar a favoritos"
-    aria-pressed="false"
->
-    ♡
-</button>
-       
+            </div>
 
-        </article>
+            <div class="paso">
 
-    {% else %}
+                <h1 class="h1_redondos">4</h1>
 
-        <p class="sin-productos">
-            No hay productos disponibles.
-        </p>
+                <h3>
+                    Paga
+                </h3>
 
-    {% endfor %}
+            </div>
 
-		</section>
+        </div>
 
-<!-- CATEGORÍAS -->
-<section id="categorias_portada">
+    </nav>
 
-    <h1>Explora nuestras colecciones</h1>
 
-    <a class="botones_catalogo"
-       href="{{ url_for('catalogo', categoria='Mariposas') }}">
-        Mariposas
-    </a>
+    <!-- =================================
+         POPUP DE BIENVENIDA
+    ================================== -->
 
-    <a class="botones_catalogo"
-       href="{{ url_for('catalogo', categoria='Escarabajos') }}">
-        Escarabajos
-    </a>
+    <div
+        class="popup"
+        id="popup"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo_popup"
+    >
 
-    <a class="botones_catalogo"
-       href="{{ url_for('catalogo', categoria='Odonatos') }}">
-        Odonatos
-    </a>
+        <button
+            id="quitar_popup"
+            type="button"
+            aria-label="Cerrar ventana"
+        >
+            ×
+        </button>
 
-    <a class="botones_catalogo"
-       href="{{ url_for('catalogo', categoria='Fosiles') }}">
-        Fósiles
-    </a>
+        <h2 id="titulo_popup">
+            10% de descuento en tu primera compra
+        </h2>
 
-    <a class="botones_catalogo"
-       href="{{ url_for('catalogo', categoria='Esqueletos') }}">
-        Esqueletos
-    </a>
-
-    <a class="botones_catalogo"
-       href="{{ url_for('catalogo', categoria='Minerales') }}">
-        Minerales
-    </a>
-
-</section>
-
-<!-- CATÁLOGO COMPLETO -->
-<section class="catalogo-encabezado">
-
-    <h1>REVISA EL CATÁLOGO COMPLETO</h1>
-
-    <a class="button" href="{{ url_for('catalogo') }}">
-        Catálogo completo
-    </a>
-
-</section>
-<hr>
-<section class="informacion-pagina">
-	<div>
-		<h1 class="centrado">
-			Cuidados de las piezas entomológicas y minerales
-		</h1>
-	</div>
-    <div>
-    <p class="texto_normal">
-        Para que nuestras hermosas piezas duren varios años
-        decorando y divulgando la ciencia, es necesario
-        conocer algunos cuidados para conservarlas.
-    </p>
-
-	</div>
-
-    <article class="informacion-seccion">
-        <h2>1. Mantener lejos de la humedad</h2>
         <p>
-            Evitar mojar las piezas y no retirar los agentes
-            desecantes de sílica que ya vienen incluidos.
+            Descubre nuestra colección de historia natural.
         </p>
-    </article>
 
-    <article class="informacion-seccion">
-        <h2>2. Mantenerlas lejos de la luz</h2>
-        <p>
-            Evitar exponerlas por largos periodos de tiempo
-            a la luz directa del sol o luces ultravioletas,
-            ya que pueden decolorar las piezas.
-        </p>
-    </article>
+        <h2>
+            ¡Crea tu cuenta ahora!
+        </h2>
 
-    <article class="informacion-seccion">
-        <h2>3. No abrirlas</h2>
-        <p>
-            Evitar abrir los cuadros, ya que al hacerlo
-            pueden entrar hongos y humedad que arruinan
-            las piezas.
-        </p>
-    </article>
-
-</section>
-
-<!-- CÓMO COMPRAR -->
-<nav class="barra" id="compra_tarjeta">
-
-    <h1>¿Cómo realizar una compra?</h1>
-
-    <div class="pasos_compra">
-
-        <div class="paso">
-            <h1 class="h1_redondos">1</h1>
-            <h3>Escoge los productos de tu elección en el carrito</h3>
-        </div>
-
-        <div class="paso">
-            <h1 class="h1_redondos">2</h1>
-            <h3>Inicia sesión o crea una cuenta</h3>
-        </div>
-
-        <div class="paso">
-            <h1 class="h1_redondos">3</h1>
-            <h3>Escoge el método y dirección de envío</h3>
-        </div>
-
-        <div class="paso">
-            <h1 class="h1_redondos">4</h1>
-            <h3>Paga</h3>
-        </div>
+        <a class="button" href="/registrarse">
+            Crear cuenta
+        </a>
 
     </div>
 
-</nav>
 
-		
-	<div class="popup" id="popup" role="dialog" aria-modal="true" aria-labelledby="titulo_popup">
-		<button
-			id="quitar_popup"
-			type="button"
-			aria-label="Cerrar ventana"
-		>×</button>
+    <!-- =================================
+         MENÚ LATERAL
+    ================================== -->
 
-		<h2 id="titulo_popup">10% de descuento en tu primera compra</h2>
-		<p>Descubre nuestra colección de historia natural.</p>
-		<h2>¡Crea tu cuenta ahora!</h2>
+    <nav
+        class="barra"
+        id="menu_bar"
+        aria-label="Menú principal"
+    >
 
-		<a class="button" href="/registrarse">
-			Crear cuenta
-		</a>
-	</div>
+        <button
+            id="atras_menu"
+            type="button"
+            class="button"
+            aria-label="Cerrar menú"
+        >
+            ↚
+        </button>
 
-		<nav class="barra" id="menu_bar">
+        <div>
+            <a class="text_menu" href="/catalogo">
+                Catálogo
+            </a>
+        </div>
 
-			<button
-				id="atras_menu"
-				type="button"
-				class="button"
-			>
-				↚
-			</button>
-			<div>
-				<a
-					class="text_menu"
-					href="/catalogo"
-				>
-					Catálogo
-				</a>
-			</div>
-			<div>
-				<a
-					class="text_menu"
-					href="/contacto"
-				>
-					Contáctanos
-				</a>
-			</div>
-			<div>
-				<a
-				
-				
-					class="text_menu"
-					href="/informacion"
-				>
-					¿Quiénes somos?
-				</a>
-			</div>
+        <div>
+            <a class="text_menu" href="/contacto">
+                Contáctanos
+            </a>
+        </div>
 
-		</nav>
+        <div>
+            <a class="text_menu" href="/informacion">
+                ¿Quiénes somos?
+            </a>
+        </div>
 
-		<script src="/js/main.js"></script>
+    </nav>
 
-	</body>
 
-	</html>
+    <!-- =================================
+         JAVASCRIPT
+    ================================== -->
+
+    <script src="/js/main.js"></script>
+
+</body>
+
+</html>
