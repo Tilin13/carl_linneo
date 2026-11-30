@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 
@@ -18,9 +18,7 @@
 
 <body>
 
-    <!-- =========================================
-         ENCABEZADO GLOBAL
-    ========================================== -->
+    <!-- ENCABEZADO GLOBAL -->
 
     <header class="barra" id="barra_global">
 
@@ -82,26 +80,32 @@
     </header>
 
 
-    <!-- =========================================
-         CONTENIDO PRINCIPAL
-    ========================================== -->
+    <!-- CONTENIDO PRINCIPAL -->
 
     <main id="contenido_principal">
 
         <!-- RUTA DE NAVEGACIÓN -->
 
         <div class="producto-ruta">
+
             <a href="/catalogo">Catálogo</a>
+
+            {% if producto.categoria %}
+                <span>/</span>
+
+                <a href="{{ url_for('catalogo', categoria=producto.categoria) }}">
+                    {{ producto.categoria }}
+                </a>
+            {% endif %}
+
             <span>/</span>
-            <span>{{ producto.categoria }}</span>
-            <span>/</span>
+
             <span>{{ producto.nombre }}</span>
+
         </div>
 
 
-        <!-- =====================================
-             FICHA DEL PRODUCTO
-        ====================================== -->
+        <!-- FICHA DEL PRODUCTO -->
 
         <section id="producto">
 
@@ -114,7 +118,7 @@
                         'imagenes',
                         nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
                     ) }}"
-                    alt="{{ producto.nombre }}"
+                    alt="Imagen de {{ producto.nombre }}"
                     loading="eager"
                 >
 
@@ -133,34 +137,60 @@
 
                 <hr>
 
-                <h2 class="producto_categoria">
-                    Categoría: {{ producto.categoria }}
-                </h2>
+                {% if producto.categoria %}
+                    <h2 class="producto_categoria">
+                        Categoría:
+                        {{ producto.categoria }}
+                    </h2>
+                {% endif %}
 
-                <p class="descripcion">
-                    {{ producto.descripcion }}
-                </p>
+                {% if producto.descripcion %}
+                    <p class="descripcion">
+                        {{ producto.descripcion }}
+                    </p>
+                {% else %}
+                    <p class="descripcion">
+                        Este producto forma parte de nuestra colección Linneo.
+                    </p>
+                {% endif %}
 
                 <hr>
+
 
                 <!-- PRECIO Y DISPONIBILIDAD -->
 
                 <div class="producto-detalles">
 
                     <h1 class="producto_precio">
-                        Precio: ${{ producto.precio_venta }}
+                        ${{ "%.2f"|format(producto.precio_venta|float) }}
                     </h1>
 
-                    <h1 class="producto_stock">
-                        Stock: {{ producto.stock }}
-                    </h1>
+                    <h2 class="producto_stock">
+                        {% if producto.stock|int > 0 %}
+                            Stock: {{ producto.stock }}
+                        {% else %}
+                            Sin existencias
+                        {% endif %}
+                    </h2>
 
-                    <div class="disponibilidad_favicon"></div>
+                    <div class="disponibilidad_favicon">
+
+                        {% if producto.stock|int > 0 %}
+                            <span class="disponible">
+                                Disponible
+                            </span>
+                        {% else %}
+                            <span class="no_disponible">
+                                Agotado
+                            </span>
+                        {% endif %}
+
+                    </div>
 
                 </div>
 
 
-                <!-- BOTONES DE COMPRA -->
+                <!-- BOTONES -->
 
                 <div class="producto-acciones">
 
@@ -169,6 +199,9 @@
                         type="button"
                         data-producto-nombre="{{ producto.nombre }}"
                         data-producto-precio="{{ producto.precio_venta }}"
+                        {% if producto.stock|int <= 0 %}
+                            disabled
+                        {% endif %}
                     >
                         🛒 Agregar al carrito
                     </button>
@@ -178,7 +211,7 @@
                         type="button"
                         data-producto-nombre="{{ producto.nombre }}"
                         data-producto-precio="{{ producto.precio_venta }}"
-                        aria-label="Agregar a favoritos"
+                        aria-label="Agregar {{ producto.nombre }} a favoritos"
                     >
                         ♡ Agregar a favoritos
                     </button>
@@ -192,9 +225,7 @@
     </main>
 
 
-    <!-- =========================================
-         BOTÓN FLOTANTE DEL CHAT
-    ========================================== -->
+    <!-- BOTÓN FLOTANTE DEL CHAT -->
 
     <button
         id="chat_btn"
@@ -207,16 +238,12 @@
     </button>
 
 
-    <!-- =========================================
-         SEPARADOR
-    ========================================== -->
+    <!-- SEPARADOR -->
 
     <div class="producto-separador"></div>
 
 
-    <!-- =========================================
-         PANEL DEL CARRITO
-    ========================================== -->
+    <!-- PANEL DEL CARRITO -->
 
     <nav
         class="barra"
@@ -257,9 +284,7 @@
     </nav>
 
 
-    <!-- =========================================
-         MENÚ PRINCIPAL
-    ========================================== -->
+    <!-- MENÚ PRINCIPAL -->
 
     <nav
         class="barra"
@@ -297,12 +322,11 @@
     </nav>
 
 
-    <!-- =========================================
-         JAVASCRIPT
-    ========================================== -->
+    <!-- JAVASCRIPT -->
 
     <script src="/js/main.js"></script>
 
 </body>
 
 </html>
+```
