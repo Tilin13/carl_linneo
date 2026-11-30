@@ -1204,8 +1204,6 @@ async function enviarMensajeChat(evento) {
 // =====================================================
 if (formChat) {
     formChat.addEventListener("submit", enviarMensajeChat);
-}else {
-    console.error("No se encontró el formulario #form_chat");
 }
 
 
@@ -2449,7 +2447,9 @@ async function cargarPromocionesAdmin() {
 
 
 // CREAR PROMOCIÓN
-
+const formularioPromocion = document.getElementById("admin_promociones");
+const mensajePromocion = document.getElementById("mensaje_promociones");
+const listaPromociones = document.getElementById("lista_promociones");
 if (formularioPromocion) {
     formularioPromocion.addEventListener("submit", async function(evento) {
         evento.preventDefault();
