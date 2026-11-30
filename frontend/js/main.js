@@ -1202,10 +1202,9 @@ async function enviarMensajeChat(evento) {
 // =====================================================
 // CHATBOT: EVENTO DEL FORMULARIO
 // =====================================================
-
 if (formChat) {
     formChat.addEventListener("submit", enviarMensajeChat);
-} else {
+}else {
     console.error("No se encontró el formulario #form_chat");
 }
 
