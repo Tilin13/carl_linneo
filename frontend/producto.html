@@ -15,118 +15,24 @@
     <link rel="stylesheet" href="/css/variables.css">
     <link rel="icon" type="image/png" href="/linneo_isotipo.png">
 </head>
-
 <body>
-
-    <!-- ENCABEZADO GLOBAL -->
-
-    <header class="barra" id="barra_global">
-
-        <h2>Linneo</h2>
-
-        <button
-            class="button"
-            id="buscarbtn"
-            type="button"
-            aria-label="Buscar productos"
-        >
-            🔍
-        </button>
-
-        <button
-            class="button"
-            id="carritobtn"
-            type="button"
-            aria-label="Abrir carrito"
-        >
-            🛒
-        </button>
-
-        <div id="carrito_productos">
-            <h5 id="cantidad_productos"></h5>
-        </div>
-
-        <button
-            class="button"
-            id="menubtn"
-            type="button"
-            aria-label="Abrir menú"
-        >
-            ☰
-        </button>
-
-        <!-- BUSCADOR -->
-
-        <div id="busqueda_div">
-
-            <form action="/buscar" method="GET">
-
-                <input
-                    type="search"
-                    id="barra_busqueda"
-                    name="busqueda"
-                    placeholder="Buscar productos..."
-                    autocomplete="off"
-                >
-
-                <button class="button" type="submit">
-                    Buscar
-                </button>
-
-            </form>
-
-        </div>
-
-    </header>
-
-
-    <!-- CONTENIDO PRINCIPAL -->
 
     <main id="contenido_principal">
 
-        <!-- RUTA DE NAVEGACIÓN -->
-
-        <div class="producto-ruta">
-
-            <a href="/catalogo">Catálogo</a>
-
-            {% if producto.categoria %}
-                <span>/</span>
-
-                <a href="{{ url_for('catalogo', categoria=producto.categoria) }}">
-                    {{ producto.categoria }}
-                </a>
-            {% endif %}
-
-            <span>/</span>
-
-            <span>{{ producto.nombre }}</span>
-
-        </div>
-
-
-        <!-- FICHA DEL PRODUCTO -->
-
         <section id="producto">
 
-            <!-- IMAGEN DEL PRODUCTO -->
-
+            <!-- IMAGEN -->
             <div id="imagen_zona">
-
                 <img
                     src="{{ url_for(
                         'imagenes',
                         nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
                     ) }}"
                     alt="Imagen de {{ producto.nombre }}"
-                    loading="eager"
                 >
-
             </div>
 
-
-            <!-- INFORMACIÓN DEL PRODUCTO -->
-
+            <!-- INFORMACIÓN -->
             <div id="informacio_producto">
 
                 <span class="producto-etiqueta">
@@ -135,196 +41,34 @@
 
                 <h1>{{ producto.nombre }}</h1>
 
-                <hr>
-
                 {% if producto.categoria %}
-                    <h2 class="producto_categoria">
-                        Categoría:
-                        {{ producto.categoria }}
-                    </h2>
+                    <h2>{{ producto.categoria }}</h2>
                 {% endif %}
 
-                {% if producto.descripcion %}
-                    <p class="descripcion">
-                        {{ producto.descripcion }}
-                    </p>
+                <p>
+                    {{ producto.descripcion or
+                    'Este producto forma parte de nuestra colección Linneo.' }}
+                </p>
+
+                <!-- PRECIO -->
+                <h1 class="producto_precio">
+                    ${{ "%.2f"|format(producto.precio_venta|float) }}
+                </h1>
+
+                <!-- STOCK -->
+                {% if producto.stock|int > 0 %}
+                    <p>Stock: {{ producto.stock }}</p>
+                    <span class="disponible">Disponible</span>
                 {% else %}
-                    <p class="descripcion">
-                        Este producto forma parte de nuestra colección Linneo.
-                    </p>
+                    <p>Sin existencias</p>
+                    <span class="no_disponible">Agotado</span>
                 {% endif %}
-
-                <hr>
-
-
-                <!-- PRECIO Y DISPONIBILIDAD -->
-
-                <div class="producto-detalles">
-
-                    <h1 class="producto_precio">
-                        ${{ "%.2f"|format(producto.precio_venta|float) }}
-                    </h1>
-
-                    <h2 class="producto_stock">
-                        {% if producto.stock|int > 0 %}
-                            Stock: {{ producto.stock }}
-                        {% else %}
-                            Sin existencias
-                        {% endif %}
-                    </h2>
-
-                    <div class="disponibilidad_favicon">
-
-                        {% if producto.stock|int > 0 %}
-                            <span class="disponible">
-                                Disponible
-                            </span>
-                        {% else %}
-                            <span class="no_disponible">
-                                Agotado
-                            </span>
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-
-                <!-- BOTONES -->
-
-                <div class="producto-acciones">
-
-                    <button
-                        class="agregar-carrito button"
-                        type="button"
-                        data-producto-nombre="{{ producto.nombre }}"
-                        data-producto-precio="{{ producto.precio_venta }}"
-                        {% if producto.stock|int <= 0 %}
-                            disabled
-                        {% endif %}
-                    >
-                        🛒 Agregar al carrito
-                    </button>
-
-                    <button
-                        class="agregar-favoritos button"
-                        type="button"
-                        data-producto-nombre="{{ producto.nombre }}"
-                        data-producto-precio="{{ producto.precio_venta }}"
-                        aria-label="Agregar {{ producto.nombre }} a favoritos"
-                    >
-                        ♡ Agregar a favoritos
-                    </button>
-
-                </div>
 
             </div>
 
         </section>
 
     </main>
-
-
-    <!-- BOTÓN FLOTANTE DEL CHAT -->
-
-    <button
-        id="chat_btn"
-        class="button"
-        type="button"
-        aria-label="Abrir asistente virtual"
-        title="Hablar con Linneo"
-    >
-        💬
-    </button>
-
-
-    <!-- SEPARADOR -->
-
-    <div class="producto-separador"></div>
-
-
-    <!-- PANEL DEL CARRITO -->
-
-    <nav
-        class="barra"
-        id="carrito_bar"
-        aria-label="Carrito de compras"
-    >
-
-        <h1>CARRITO</h1>
-
-        <div id="mostrar_productos">
-
-            <h3>Producto</h3>
-
-            <h3 id="contenido_carrito"></h3>
-
-            <h3>Precio</h3>
-
-            <h3 id="productos_carrito_precio"></h3>
-
-        </div>
-
-        <div>
-
-            <h2>Descuentos</h2>
-
-            <h2>Subtotal</h2>
-
-        </div>
-
-        <button
-            class="button"
-            type="button"
-            id="comprar_carrito_btn"
-        >
-            Comprar
-        </button>
-
-    </nav>
-
-
-    <!-- MENÚ PRINCIPAL -->
-
-    <nav
-        class="barra"
-        id="menu_bar"
-        aria-label="Menú principal"
-    >
-
-        <button
-            id="atras_menu"
-            type="button"
-            class="button"
-            aria-label="Cerrar menú"
-        >
-            ↚
-        </button>
-
-        <div>
-            <a class="text_menu" href="/catalogo">
-                Catálogo
-            </a>
-        </div>
-
-        <div>
-            <a class="text_menu" href="/contacto">
-                Contáctanos
-            </a>
-        </div>
-
-        <div>
-            <a class="text_menu" href="/informacion">
-                ¿Quiénes somos?
-            </a>
-        </div>
-
-    </nav>
-
-
-    <!-- JAVASCRIPT -->
-
-    <script src="/js/main.js"></script>
 
 </body>
 
