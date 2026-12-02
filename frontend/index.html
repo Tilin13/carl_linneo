@@ -381,17 +381,49 @@
                     </p>
 
                     <div class="disponibilidad_favicon"></div>
+                    
+{% if producto.tiene_promocion %}
 
-                    <button
-                        class="agregar-carrito button"
-                        type="button"
-                        data-producto-id="{{ producto.codigo }}"
-                        data-producto-nombre="{{ producto.nombre }}"
-                        data-producto-precio="{{ producto.precio_venta }}"
-                        data-producto-stock="{{ producto.stock }}"
-                    >
-                        Agregar al carrito
-                    </button>
+    <div class="producto-promocion">
+        <span class="etiqueta-oferta">
+            -{{ producto.descuento }}%
+        </span>
+
+        <p class="precio-original">
+            Antes:
+            <del>${{ "%.2f"|format(producto.precio_original|float) }}</del>
+        </p>
+
+        <p class="precio-promocional">
+            Oferta:
+            ${{ "%.2f"|format(producto.precio_oferta|float) }}
+        </p>
+    </div>
+
+{% else %}
+
+    <p class="producto_precio">
+        Precio:
+        ${{ "%.2f"|format(producto.precio_venta|float) }}
+    </p>
+
+{% endif %}
+
+
+                    
+<button
+    class="agregar-carrito button"
+    type="button"
+    data-producto-id="{{ producto.codigo }}"
+    data-producto-nombre="{{ producto.nombre }}"
+    data-producto-precio="{% if producto.tiene_promocion %}{{ producto.precio_oferta }}{% else %}{{ producto.precio_venta }}{% endif %}"
+    data-producto-precio-original="{{ producto.precio_venta }}"
+    data-producto-descuento="{{ producto.descuento }}"
+    data-producto-stock="{{ producto.stock }}"
+>
+    Agregar al carrito
+</button>
+
 
                     <button
                         class="favoritos_ button"

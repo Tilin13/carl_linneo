@@ -2519,6 +2519,67 @@ def listar_cupones_admin():
 	
 
 
+
+
+def agregar_promociones(productos):
+    """
+    Añade a cada producto sus datos de promoción vigente.
+    Si no tiene promoción, conserva su precio normal.
+    """
+
+    ahora = datetime.utcnow()
+    codigos = [str(p["codigo"]) for p in productos]
+
+    if not codigos:
+        return productos
+
+    promociones = db.session.scalars(
+        select(Promocion).where(
+            Promocion.producto_codigo.in_(codigos),
+            Promocion.activa.is_(True),
+            Promocion.fecha_inicio <= ahora,
+            Promocion.fecha_fin > ahora
+        ).order_by(
+            Promocion.fecha_creacion.desc()
+        )
+    ).all()
+
+    # Conservar solo la promoción más reciente de cada producto.
+    promociones_por_codigo = {}
+
+    for promo in promociones:
+        if promo.producto_codigo not in promociones_por_codigo:
+            promociones_por_codigo[promo.producto_codigo] = promo
+
+    for producto in productos:
+        precio_original = Decimal(
+            str(producto["precio_venta"])
+        )
+
+        promo = promociones_por_codigo.get(
+            str(producto["codigo"])
+        )
+
+        # Valores predeterminados: sin promoción.
+        producto["tiene_promocion"] = False
+        producto["precio_original"] = precio_original
+        producto["precio_oferta"] = precio_original
+        producto["descuento"] = Decimal("0")
+
+        if promo:
+            descuento = Decimal(str(promo.descuento))
+
+            precio_oferta = calcular_precio_promocional(
+                precio_original,
+                descuento
+            )
+
+            producto["tiene_promocion"] = True
+            producto["precio_original"] = precio_original
+            producto["precio_oferta"] = precio_oferta
+            producto["descuento"] = descuento
+
+    return productos
 	
 @app.route("/cambiar_telefono", methods=["POST"])
 @login_required
@@ -3376,11 +3437,16 @@ def obtener_catalogo(categoria=None):
         conexion.close()
 
 
+
 @app.route("/")
 def index():
     productos = escoger_productos_azar()
-    return render_template("index.html", productos=productos)
+    productos = agregar_promociones(productos)
 
+    return render_template(
+        "index.html",
+        productos=productos
+    )
 
 @app.route("/informacion")
 def informacion():
@@ -3433,6 +3499,7 @@ def crear_pedido_p():
 @app.route("/catalogo/<categoria>")
 def catalogo(categoria=None):
     productos = obtener_catalogo(categoria)
+    productos = agregar_promociones(productos)
 
     return render_template(
         "catalogo.html",
