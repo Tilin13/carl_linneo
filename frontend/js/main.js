@@ -2449,7 +2449,8 @@ async function cargarPromocionesAdmin() {
 // CREAR PROMOCIÓN
 const formularioPromocion = document.getElementById("admin_promociones");
 const mensajePromocion = document.getElementById("mensaje_promociones");
-const listaPromociones = document.getElementById("lista_promociones");
+const listaPromocionesAdmin =
+    document.getElementById("lista_promociones");
 if (formularioPromocion) {
     formularioPromocion.addEventListener("submit", async function(evento) {
         evento.preventDefault();
@@ -3698,171 +3699,182 @@ if (paquete && cantidades.length > 0) {
     actualizarCantidades();
 
 }
-   const formularioCuponesAdmin =
+
+/* =========================================
+   ADMINISTRACIÓN DE CUPONES QR
+========================================= */
+
+const formularioCuponesAdmin =
     document.getElementById("form_cupones");
 
-    const mensajeCuponesAdmin = document.getElementById("mensaje_cupones");
+const mensajeCuponesAdmin =
+    document.getElementById("mensaje_cupones");
 
-    const lista = document.getElementById("lista_cupones");
+const listaCuponesAdmin =
+    document.getElementById("lista_cupones");
 
-    const generado = document.getElementById("cupon_generado");
+const cuponGeneradoAdmin =
+    document.getElementById("cupon_generado");
 
-    if (!formularioCuponesAdmin || !lista) return;
+async function cargarCuponesAdmin() {
+    if (!listaCuponesAdmin) return;
 
-    const csrf = document.querySelector(
-        'meta[name="csrf-token"]'
-    )?.content;
+    try {
+        listaCuponesAdmin.replaceChildren();
 
-    async function cargarCupones() {
+        const datos = await peticion("/api/admin/cupones");
 
-        try {
-
-            const respuesta = await fetch(
-                "/api/admin/cupones"
-            );
-
-            const datos = await respuesta.json();
-
-            if (!respuesta.ok) {
-                throw new Error(datos.error || "Error cargando cupones.");
-            }
-
-            lista.replaceChildren();
-
-            if (!datos.length) {
-
-                const fila = document.createElement("tr");
-                const celda = document.createElement("td");
-
-                celda.colSpan = 5;
-                celda.textContent = "No hay cupones registrados.";
-
-                fila.appendChild(celda);
-                lista.appendChild(fila);
-
-                return;
-            }
-
-            datos.forEach(cupon => {
-
-                const fila = document.createElement("tr");
-
-                const codigo = document.createElement("td");
-                codigo.textContent = cupon.codigo;
-
-                const qr = document.createElement("td");
-                qr.textContent = "Ver QR al generar";
-
-                const descuento = document.createElement("td");
-                descuento.textContent = cupon.descuento + "%";
-
-                const categoria = document.createElement("td");
-                categoria.textContent = cupon.categoria;
-
-                const estado = document.createElement("td");
-
-                estado.textContent = cupon.utilizado
-                    ? "Utilizado"
-                    : cupon.activo
-                        ? "Disponible"
-                        : "Desactivado";
-
-                fila.append(
-                    codigo,
-                    qr,
-                    descuento,
-                    categoria,
-                    estado
-                );
-
-                lista.appendChild(fila);
-
-            });
-
-        } catch (error) {
-
-            mensajeCuponesAdmin.textContent = error.message;
-
+        if (!Array.isArray(datos)) {
+            throw new Error("La API de cupones devolvió datos incorrectos.");
         }
 
+        if (datos.length === 0) {
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+
+            celda.colSpan = 5;
+            celda.textContent = "No hay cupones registrados.";
+
+            fila.appendChild(celda);
+            listaCuponesAdmin.appendChild(fila);
+            return;
+        }
+
+        datos.forEach(cupon => {
+            const fila = document.createElement("tr");
+
+            const codigo = document.createElement("td");
+            codigo.textContent = cupon.codigo || "";
+
+            const qr = document.createElement("td");
+
+            if (cupon.qr) {
+                const imagen = document.createElement("img");
+                imagen.src = cupon.qr.startsWith("data:")
+                    ? cupon.qr
+                    : "data:image/png;base64," + cupon.qr;
+                imagen.alt = "QR del cupón " + cupon.codigo;
+                imagen.width = 80;
+                qr.appendChild(imagen);
+            } else {
+                qr.textContent = "No disponible";
+            }
+
+            const descuento = document.createElement("td");
+            descuento.textContent = Number(cupon.descuento) + "%";
+
+            const categoria = document.createElement("td");
+            categoria.textContent = cupon.categoria || "";
+
+            const estado = document.createElement("td");
+            estado.textContent = cupon.utilizado
+                ? "Utilizado"
+                : cupon.activo
+                    ? "Disponible"
+                    : "Desactivado";
+
+            fila.append(codigo, qr, descuento, categoria, estado);
+            listaCuponesAdmin.appendChild(fila);
+        });
+
+    } catch (error) {
+        console.error("Error al cargar cupones:", error);
+
+        if (mensajeCuponesAdmin) {
+            mensajeCuponesAdmin.textContent = error.message;
+        }
     }
+}
 
-    formularioCuponesAdmin.addEventListener("submit", async function (evento) {
-
+if (formularioCuponesAdmin) {
+    formularioCuponesAdmin.addEventListener("submit", async function(evento) {
         evento.preventDefault();
 
-        mensaje.textContent = "Generando cupón...";
+        const descuento = Number(
+            document.getElementById("cupon_descuento")?.value
+        );
 
-        generado.replaceChildren();
+        const categoria =
+            document.getElementById("cupon_categoria")?.value;
 
-        const descuento = document.getElementById(
-            "cupon_descuento"
-        ).value;
+        if (
+            !Number.isFinite(descuento) ||
+            descuento < 1 ||
+            descuento > 90 ||
+            !categoria
+        ) {
+            mensajeCuponesAdmin.textContent =
+                "Introduce un descuento y una categoría válidos.";
+            return;
+        }
 
-        const categoria = document.getElementById(
-            "cupon_categoria"
-        ).value;
+        const boton = formularioCuponesAdmin.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (boton) boton.disabled = true;
+
+        if (mensajeCuponesAdmin) {
+            mensajeCuponesAdmin.textContent = "Generando cupón...";
+        }
+
+        cuponGeneradoAdmin?.replaceChildren();
 
         try {
+            const datos = await peticion("/api/admin/cupones", {
+                method: "POST",
+                body: JSON.stringify({
+                    descuento: descuento,
+                    categoria: categoria
+                })
+            });
 
-            const respuesta = await fetch(
-                "/api/admin/cupones",
-                {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": csrf
-                    },
-
-                    body: JSON.stringify({
-                        descuento: descuento,
-                        categoria: categoria
-                    })
-                }
-            );
-
-            const datos = await respuesta.json();
-
-            if (!respuesta.ok) {
+            if (!datos.codigo || !datos.qr) {
                 throw new Error(
-                    datos.error || "No se pudo crear el cupón."
+                    "El servidor no devolvió el código y el QR del cupón."
                 );
             }
 
-            mensaje.textContent = datos.mensaje;
+            if (mensajeCuponesAdmin) {
+                mensajeCuponesAdmin.textContent =
+                    datos.mensaje || "Cupón generado correctamente.";
+            }
 
-            const titulo = document.createElement("h3");
-            titulo.textContent = "Cupón generado";
+            if (cuponGeneradoAdmin) {
+                const titulo = document.createElement("h3");
+                titulo.textContent = "Cupón generado";
 
-            const codigo = document.createElement("p");
-            codigo.textContent = "Código: " + datos.codigo;
+                const codigo = document.createElement("p");
+                codigo.textContent = "Código: " + datos.codigo;
 
-            const imagen = document.createElement("img");
+                const imagen = document.createElement("img");
+                imagen.src = datos.qr.startsWith("data:")
+                    ? datos.qr
+                    : "data:image/png;base64," + datos.qr;
+                imagen.alt = "Código QR del cupón";
+                imagen.width = 200;
 
-            imagen.src = "data:image/png;base64," + datos.qr;
-            imagen.alt = "Código QR del cupón";
-            imagen.width = 200;
-
-            generado.append(
-                titulo,
-                codigo,
-                imagen
-            );
+                cuponGeneradoAdmin.append(titulo, codigo, imagen);
+            }
 
             formularioCuponesAdmin.reset();
 
-            await cargarCupones();
+            await cargarCuponesAdmin();
 
         } catch (error) {
+            console.error("Error generando cupón:", error);
 
-            mensaje.textContent = error.message;
+            if (mensajeCuponesAdmin) {
+                mensajeCuponesAdmin.textContent = error.message;
+            }
 
+        } finally {
+            if (boton) boton.disabled = false;
         }
-
     });
 
-    cargarCupones();
+    cargarCuponesAdmin();
+}
 
 
 });
