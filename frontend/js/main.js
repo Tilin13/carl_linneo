@@ -3877,4 +3877,136 @@ if (formularioCuponesAdmin) {
 }
 
 
+// =====================================================
+// FILTROS DEL CATÁLOGO
+// =====================================================
+
+// Obtener elementos del HTML
+const botonFiltros = document.getElementById("filtrosbtn");
+const menuFiltros = document.getElementById("filtro_menu");
+const catalogo = document.getElementById("catalogo");
+
+// Comprobar que los elementos existen
+if (botonFiltros && menuFiltros && catalogo) {
+
+    // Guardar las tarjetas en su orden original
+    const productosOriginales = Array.from(
+        catalogo.querySelectorAll(".tarjeta_producto")
+    );
+
+    // =========================================
+    // ABRIR Y CERRAR EL MENÚ DE FILTROS
+    // =========================================
+
+    botonFiltros.addEventListener("click", function () {
+
+        menuFiltros.hidden = !menuFiltros.hidden;
+
+        botonFiltros.setAttribute(
+            "aria-expanded",
+            String(!menuFiltros.hidden)
+        );
+
+    });
+
+    // =========================================
+    // ORDENAR PRODUCTOS
+    // =========================================
+
+    function ordenarProductos(tipoOrden) {
+
+        // Crear una copia para no modificar
+        // el orden original de referencia.
+
+        const productosOrdenados = [...productosOriginales];
+
+        switch (tipoOrden) {
+
+            // A - Z
+            case "alfabetico":
+
+                productosOrdenados.sort(function (a, b) {
+
+                    const nombreA = a.dataset.nombre || "";
+                    const nombreB = b.dataset.nombre || "";
+
+                    return nombreA.localeCompare(
+                        nombreB,
+                        "es",
+                        {
+                            sensitivity: "base",
+                            numeric: true
+                        }
+                    );
+
+                });
+
+                break;
+
+            // Precio de mayor a menor
+            case "mayorprecio":
+
+                productosOrdenados.sort(function (a, b) {
+
+                    const precioA = Number(a.dataset.precio);
+                    const precioB = Number(b.dataset.precio);
+
+                    return precioB - precioA;
+
+                });
+
+                break;
+
+            // Precio de menor a mayor
+            case "menorprecio":
+
+                productosOrdenados.sort(function (a, b) {
+
+                    const precioA = Number(a.dataset.precio);
+                    const precioB = Number(b.dataset.precio);
+
+                    return precioA - precioB;
+
+                });
+
+                break;
+
+        }
+
+        // Actualizar el catálogo sin recargar la página
+
+        const fragmento = document.createDocumentFragment();
+
+        productosOrdenados.forEach(function (producto) {
+
+            fragmento.appendChild(producto);
+
+        });
+
+        catalogo.appendChild(fragmento);
+
+    }
+
+    // =========================================
+    // DETECTAR CAMBIOS EN LOS FILTROS
+    // =========================================
+
+    const opcionesOrden = document.querySelectorAll(
+        'input[name="orden"]'
+    );
+
+    opcionesOrden.forEach(function (opcion) {
+
+        opcion.addEventListener("change", function () {
+
+            if (!this.checked) return;
+
+            ordenarProductos(this.value);
+
+        });
+
+    });
+
+}
+
 });
