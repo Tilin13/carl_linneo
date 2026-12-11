@@ -3797,9 +3797,99 @@ def comprar():
 # CHATBOT
 # ============================================================
 
+
+# ============================================================
+# CHATBOT LINNEO
+# ============================================================
+
 @app.route("/chatbox")
 def chatbox():
     return render_template("chatmenu.html")
+
+
+@app.route("/api/chat", methods=["POST"])
+@csrf.exempt
+@limiter.limit("20 per minute")
+def api_chat():
+
+    datos = request.get_json(silent=True)
+
+    if not isinstance(datos, dict):
+        return jsonify({
+            "error": "La petición JSON no es válida."
+        }), 400
+
+    mensaje = datos.get("mensaje", "")
+
+    if not isinstance(mensaje, str):
+        return jsonify({
+            "error": "El mensaje debe ser texto."
+        }), 400
+
+    mensaje = mensaje.strip()
+
+    if not mensaje:
+        return jsonify({
+            "error": "Escribe un mensaje antes de enviarlo."
+        }), 400
+
+    if len(mensaje) > 4000:
+        return jsonify({
+            "error": "El mensaje supera el límite permitido."
+        }), 400
+
+    try:
+        response = client.responses.create(
+            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+
+            instructions="""
+Eres el asistente virtual de ventas de Linneo.
+
+Linneo vende productos relacionados con las ciencias naturales:
+mariposas decorativas, insectos, minerales, fósiles,
+esqueletos y artículos científicos.
+
+Eslogan: La gema oculta de la ciencia.
+
+Tu función es:
+- Resolver dudas de los clientes.
+- Orientar sobre los productos.
+- Ayudar a encontrar artículos.
+- Explicar cómo realizar compras.
+- Responder de manera amable, clara y breve.
+
+REGLAS IMPORTANTES:
+- No inventes productos.
+- No inventes precios ni existencias.
+- No afirmes haber realizado compras.
+- No afirmes haber modificado pedidos.
+- Si no conoces un dato, dilo claramente.
+""",
+
+            input=mensaje,
+        )
+
+        respuesta = (response.output_text or "").strip()
+
+        if not respuesta:
+            respuesta = (
+                "No pude generar una respuesta. "
+                "Inténtalo nuevamente."
+            )
+
+        return jsonify({
+            "respuesta": respuesta
+        }), 200
+
+    except Exception:
+        app.logger.exception("Error en el chatbot Linneo")
+
+        return jsonify({
+            "error": (
+                "No se pudo conectar con el asistente. "
+                "Inténtalo nuevamente."
+            )
+        }), 502
 
 
 @app.route("/api/chat", methods=["POST"])

@@ -1151,13 +1151,9 @@ function agregarMensajeChat(texto, clase) {
 let esperandoRespuestaChat = false;
 
 async function enviarMensajeChat(evento) {
-
     evento.preventDefault();
 
-    if (
-        !barraMensajes ||
-        esperandoRespuestaChat
-    ) return;
+    if (!barraMensajes || esperandoRespuestaChat) return;
 
     const texto = barraMensajes.value.trim();
 
@@ -1166,7 +1162,6 @@ async function enviarMensajeChat(evento) {
     agregarMensajeChat(texto, "mensaje_usuario");
 
     barraMensajes.value = "";
-
     esperandoRespuestaChat = true;
 
     if (enviarMensajeBtn) {
@@ -1181,41 +1176,30 @@ async function enviarMensajeChat(evento) {
     );
 
     try {
-
         const datos = await peticion("/api/chat", {
-
             method: "POST",
-
             body: JSON.stringify({
                 mensaje: texto
             })
-
         });
 
-        if (
-            !datos ||
-            typeof datos.respuesta !== "string"
-        ) {
-
+        if (!datos || typeof datos.respuesta !== "string") {
             throw new Error(
-                "El servidor no devolvió una respuesta válida."
+                datos?.error || "Respuesta inválida del servidor."
             );
-
         }
 
         cargando.textContent = datos.respuesta;
 
     } catch (error) {
-
-        console.error("Error en Linneo:", error);
+        console.error("Error en el chatbot:", error);
 
         cargando.textContent =
-            "No pude responder. Inténtalo nuevamente.";
+            error.message || "No pude responder. Inténtalo nuevamente.";
 
         cargando.classList.add("mensaje_error");
 
     } finally {
-
         esperandoRespuestaChat = false;
 
         if (enviarMensajeBtn) {
@@ -1223,13 +1207,9 @@ async function enviarMensajeChat(evento) {
         }
 
         barraMensajes.disabled = false;
-
         barraMensajes.focus();
-
     }
-
 }
-
 
 // =====================================================
 // EVENTO DEL FORMULARIO
