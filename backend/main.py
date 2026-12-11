@@ -3117,7 +3117,7 @@ def guardar_producto(datos):
                     "error": "No se encontró el producto original."
                 }), 404
                 
-             if producto["codigo_original"] != producto["codigo"]:
+            if producto["codigo_original"] != producto["codigo"]:
                 cursor.execute("""
                     UPDATE detalles_producto
                     SET codigo = ?
