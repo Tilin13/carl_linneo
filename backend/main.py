@@ -1054,6 +1054,7 @@ class CodigoAdmin(db.Model):
     intentos = db.Column(db.Integer, nullable=False, default=0)
     usado = db.Column(db.Boolean, nullable=False, default=False)
 
+
 def inicializar_base_datos():
 
     BASE_DATOS.parent.mkdir(
@@ -1063,6 +1064,105 @@ def inicializar_base_datos():
 
     with app.app_context():
         db.create_all()
+
+    crear_tabla_detalles_producto()
+
+# ============================================================
+# FICHAS CIENTIFICAS DE PRODUCTOS
+# ============================================================
+
+CAMPOS_DETALLE_PRODUCTO = (
+    "nombre_cientifico",
+    "nombre_comun",
+    "familia",
+    "orden_taxonomico",
+    "tamano",
+    "tipo_conservacion",
+    "descripcion",
+    "distribucion",
+    "habitat",
+    "alimentacion",
+    "observaciones",
+)
+
+
+def normalizar_detalle_producto(datos):
+
+    if not isinstance(datos, dict):
+        raise ValueError("Los datos no son válidos.")
+
+    resultado = {}
+
+    for campo in CAMPOS_DETALLE_PRODUCTO:
+
+        valor = datos.get(campo, "")
+
+        if valor is None:
+            valor = ""
+
+        if not isinstance(valor, str):
+            raise ValueError(
+                f"El campo {campo} debe contener texto."
+            )
+
+        valor = valor.strip()
+
+        if len(valor) > 10000:
+            raise ValueError(
+                f"El campo {campo} supera el límite permitido."
+            )
+
+        resultado[campo] = valor or None
+
+    return resultado
+
+# ============================================================
+# CONSULTA PUBLICA DE INFORMACION CIENTIFICA
+# ============================================================
+
+@app.route(
+    "/api/productos/<string:codigo>/detalles",
+    methods=["GET"]
+)
+def obtener_detalles_producto(codigo):
+
+    conexion = sqlite3.connect(
+        BASE_DATOS,
+        timeout=10
+    )
+
+    conexion.row_factory = sqlite3.Row
+
+    try:
+
+        detalle = conexion.execute("""
+            SELECT *
+            FROM detalles_producto
+            WHERE codigo = ?
+        """, (codigo,)).fetchone()
+
+        if detalle is None:
+            return jsonify({
+                "error": "Este producto no tiene ficha científica."
+            }), 404
+
+        return jsonify(dict(detalle)), 200
+
+    except sqlite3.Error:
+
+        app.logger.exception(
+            "Error consultando ficha científica."
+        )
+
+        return jsonify({
+            "error": "No se pudo consultar la información científica."
+        }), 500
+
+    finally:
+        conexion.close()
+
+
+
 def comprobar_tablas():
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
 
@@ -1128,6 +1228,59 @@ def crear_tabla_productos():
 # ============================================================
 # CREACIÓN DE TABLAS Y MIGRACIÓN BÁSICA
 # ============================================================
+
+def crear_tabla_detalles_producto():
+    """
+    Crea la tabla independiente de información científica.
+    No modifica productos ni las tablas de ventas.
+    """
+
+    conexion = sqlite3.connect(
+        BASE_DATOS,
+        timeout=20
+    )
+
+    try:
+        conexion.execute("PRAGMA busy_timeout = 20000")
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS detalles_producto (
+                codigo TEXT PRIMARY KEY,
+
+                nombre_cientifico TEXT,
+                nombre_comun TEXT,
+                familia TEXT,
+                orden_taxonomico TEXT,
+
+                tamano TEXT,
+                tipo_conservacion TEXT,
+
+                descripcion TEXT,
+                distribucion TEXT,
+                habitat TEXT,
+                alimentacion TEXT,
+
+                observaciones TEXT,
+
+                fecha_actualizacion TEXT
+            )
+        """)
+
+        conexion.commit()
+
+        app.logger.info(
+            "Tabla detalles_producto comprobada."
+        )
+
+    except sqlite3.Error:
+        conexion.rollback()
+        app.logger.exception(
+            "Error creando detalles_producto."
+        )
+        raise
+
+    finally:
+        conexion.close()
 
 
 # ============================================================
@@ -1572,6 +1725,158 @@ def eliminar_promocion(promocion_id):
     "/api/admin/promociones",
     methods=["GET"]
 )
+
+
+@app.route(
+    "/api/admin/productos/<string:codigo>/detalles",
+    methods=["GET", "PUT", "DELETE"]
+)
+@administrador_requerido
+def administrar_detalles_producto(codigo):
+
+    codigo = codigo.strip()
+
+    if not codigo or len(codigo) > 80:
+        return jsonify({
+            "error": "Código de producto inválido."
+        }), 400
+
+    conexion = sqlite3.connect(
+        BASE_DATOS,
+        timeout=20
+    )
+
+    conexion.row_factory = sqlite3.Row
+
+    try:
+
+        producto = conexion.execute("""
+            SELECT codigo, nombre
+            FROM productos
+            WHERE codigo = ?
+            LIMIT 1
+        """, (codigo,)).fetchone()
+
+        if producto is None:
+            return jsonify({
+                "error": "No existe ese producto."
+            }), 404
+
+        # CONSULTAR
+        if request.method == "GET":
+
+            detalle = conexion.execute("""
+                SELECT *
+                FROM detalles_producto
+                WHERE codigo = ?
+            """, (codigo,)).fetchone()
+
+            if detalle is None:
+                return jsonify({
+                    "codigo": codigo,
+                    "existe_detalle": False
+                }), 200
+
+            resultado = dict(detalle)
+            resultado["existe_detalle"] = True
+
+            return jsonify(resultado), 200
+
+        # ELIMINAR SOLAMENTE LA FICHA CIENTIFICA
+        if request.method == "DELETE":
+
+            conexion.execute("""
+                DELETE FROM detalles_producto
+                WHERE codigo = ?
+            """, (codigo,))
+
+            conexion.commit()
+
+            return jsonify({
+                "mensaje": "Ficha científica eliminada."
+            }), 200
+
+        # CREAR O ACTUALIZAR
+        datos = request.get_json(silent=True)
+
+        detalle = normalizar_detalle_producto(datos)
+
+        valores = [
+            detalle[campo]
+            for campo in CAMPOS_DETALLE_PRODUCTO
+        ]
+
+        conexion.execute("""
+            INSERT INTO detalles_producto (
+                codigo,
+                nombre_cientifico,
+                nombre_comun,
+                familia,
+                orden_taxonomico,
+                tamano,
+                tipo_conservacion,
+                descripcion,
+                distribucion,
+                habitat,
+                alimentacion,
+                observaciones,
+                fecha_actualizacion
+            )
+            VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+            ON CONFLICT(codigo) DO UPDATE SET
+
+                nombre_cientifico = excluded.nombre_cientifico,
+                nombre_comun = excluded.nombre_comun,
+                familia = excluded.familia,
+                orden_taxonomico = excluded.orden_taxonomico,
+                tamano = excluded.tamano,
+                tipo_conservacion = excluded.tipo_conservacion,
+                descripcion = excluded.descripcion,
+                distribucion = excluded.distribucion,
+                habitat = excluded.habitat,
+                alimentacion = excluded.alimentacion,
+                observaciones = excluded.observaciones,
+                fecha_actualizacion = excluded.fecha_actualizacion
+
+        """, (
+            codigo,
+            *valores,
+            datetime.utcnow().isoformat()
+        ))
+
+        conexion.commit()
+
+        return jsonify({
+            "mensaje": "Ficha científica guardada correctamente.",
+            "codigo": codigo
+        }), 200
+
+    except ValueError as error:
+
+        conexion.rollback()
+
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    except sqlite3.Error:
+
+        conexion.rollback()
+
+        app.logger.exception(
+            "Error administrando ficha científica."
+        )
+
+        return jsonify({
+            "error": "No se pudo guardar la ficha científica."
+        }), 500
+
+    finally:
+        conexion.close()
+
+
 @administrador_requerido
 def listar_promociones_admin():
 
