@@ -1048,92 +1048,139 @@ function actualizarBotonesFavoritos() {
 // ABRIR Y CERRAR CHATBOT
 // =========================================
 // =====================================================
-// CHATBOT: ABRIR Y CERRAR
+
+
+// =====================================================
+// CHATBOT LINNEO: ELEMENTOS
+// =====================================================
+
+const chatBtn = document.getElementById("chat_btn");
+const chatBox = document.getElementById("chat_box");
+const cerrarChatBtn = document.getElementById("chat_cerrar_btn");
+
+const barraMensajes = document.getElementById("bar_mensajes");
+const historialMensajes = document.getElementById("historial_mensajes");
+
+const formChat = document.getElementById("form_chat");
+const enviarMensajeBtn = document.getElementById("enviar_mensaje_btn");
+
+
+// =====================================================
+// ABRIR CHAT
 // =====================================================
 
 function abrirChat() {
+
     if (!chatBox) {
-        console.error("No se encontró el elemento #chat_box");
+        console.error("No existe #chat_box en esta página.");
         return;
     }
 
     chatBox.hidden = false;
+
     chatBox.setAttribute("aria-hidden", "false");
 
-    if (chatBtn) {
-        chatBtn.setAttribute("aria-expanded", "true");
-    }
+    chatBtn?.setAttribute("aria-expanded", "true");
 
     barraMensajes?.focus();
+
 }
 
+
+// =====================================================
+// CERRAR CHAT
+// =====================================================
+
 function cerrarChat() {
+
     if (!chatBox) return;
 
     chatBox.hidden = true;
+
     chatBox.setAttribute("aria-hidden", "true");
 
-    if (chatBtn) {
-        chatBtn.setAttribute("aria-expanded", "false");
-    }
+    chatBtn?.setAttribute("aria-expanded", "false");
 
     chatBtn?.focus();
+
 }
 
-// El botón flotante abre el chat.
+
+// =====================================================
+// EVENTOS DE LOS BOTONES
+// =====================================================
+
 chatBtn?.addEventListener("click", abrirChat);
 
-// El botón de la cabecera cierra el chat.
 cerrarChatBtn?.addEventListener("click", cerrarChat);
 
-// Escape cierra el chat.
+
+// =====================================================
+// CERRAR CON ESCAPE
+// =====================================================
+
 document.addEventListener("keydown", function(evento) {
-    if (evento.key === "Escape" && chatBox && !chatBox.hidden) {
+
+    if (
+        evento.key === "Escape" &&
+        chatBox &&
+        !chatBox.hidden
+    ) {
+
         cerrarChat();
+
     }
+
 });
 
 
 // =====================================================
-// CHATBOT: MOSTRAR MENSAJES
+// MOSTRAR MENSAJES
 // =====================================================
 
 function agregarMensajeChat(texto, clase) {
+
     if (!historialMensajes) return;
 
     const mensaje = document.createElement("div");
 
     mensaje.className = clase;
+
     mensaje.textContent = String(texto);
 
     historialMensajes.appendChild(mensaje);
 
-    // Desplazar el historial hasta el mensaje más reciente.
-    historialMensajes.scrollTop = historialMensajes.scrollHeight;
+    historialMensajes.scrollTop =
+        historialMensajes.scrollHeight;
 
     return mensaje;
+
 }
 
 
 // =====================================================
-// CHATBOT: ENVIAR MENSAJES
+// ENVIAR MENSAJES
 // =====================================================
 
 let esperandoRespuestaChat = false;
 
 async function enviarMensajeChat(evento) {
+
     evento.preventDefault();
 
-    if (!barraMensajes || esperandoRespuestaChat) return;
+    if (
+        !barraMensajes ||
+        esperandoRespuestaChat
+    ) return;
 
     const texto = barraMensajes.value.trim();
 
     if (!texto) return;
 
-    // Mostrar el mensaje del usuario.
     agregarMensajeChat(texto, "mensaje_usuario");
 
     barraMensajes.value = "";
+
     esperandoRespuestaChat = true;
 
     if (enviarMensajeBtn) {
@@ -1142,51 +1189,47 @@ async function enviarMensajeChat(evento) {
 
     barraMensajes.disabled = true;
 
-    const mensajeCargando = agregarMensajeChat(
+    const cargando = agregarMensajeChat(
         "Escribiendo...",
         "mensaje_asistente"
     );
 
     try {
-        // Enviar el mensaje al servidor.
+
         const datos = await peticion("/api/chat", {
+
             method: "POST",
+
             body: JSON.stringify({
                 mensaje: texto
             })
+
         });
 
-        if (!datos || typeof datos.respuesta !== "string") {
+        if (
+            !datos ||
+            typeof datos.respuesta !== "string"
+        ) {
+
             throw new Error(
                 "El servidor no devolvió una respuesta válida."
             );
+
         }
 
-        // Sustituir el indicador de carga por la respuesta.
-        if (mensajeCargando) {
-            mensajeCargando.textContent = datos.respuesta;
-        } else {
-            agregarMensajeChat(
-                datos.respuesta,
-                "mensaje_asistente"
-            );
-        }
+        cargando.textContent = datos.respuesta;
 
     } catch (error) {
-        console.error("Error en el chatbot:", error);
 
-        if (mensajeCargando) {
-            mensajeCargando.textContent =
-                "No pude responder. Inténtalo nuevamente.";
-            mensajeCargando.classList.add("mensaje_error");
-        } else {
-            agregarMensajeChat(
-                "No pude responder. Inténtalo nuevamente.",
-                "mensaje_error"
-            );
-        }
+        console.error("Error en Linneo:", error);
+
+        cargando.textContent =
+            "No pude responder. Inténtalo nuevamente.";
+
+        cargando.classList.add("mensaje_error");
 
     } finally {
+
         esperandoRespuestaChat = false;
 
         if (enviarMensajeBtn) {
@@ -1194,18 +1237,37 @@ async function enviarMensajeChat(evento) {
         }
 
         barraMensajes.disabled = false;
+
         barraMensajes.focus();
+
     }
+
 }
 
 
 // =====================================================
-// CHATBOT: EVENTO DEL FORMULARIO
+// EVENTO DEL FORMULARIO
 // =====================================================
-if (formChat) {
-    formChat.addEventListener("submit", enviarMensajeChat);
+
+formChat?.addEventListener(
+    "submit",
+    enviarMensajeChat
+);
+
+
+// =====================================================
+// ESTADO INICIAL
+// =====================================================
+
+if (chatBox) {
+
+    chatBox.hidden = true;
+
+    chatBox.setAttribute("aria-hidden", "true");
+
 }
 
+chatBtn?.setAttribute("aria-expanded", "false");
 
 // =====================================================
 // CHATBOT: ESTADO INICIAL

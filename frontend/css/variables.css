@@ -6548,3 +6548,303 @@ a {
     box-shadow: 5px 9px 0 rgba(143, 111, 51, 0.3);
     transition: 0.3s ease;
 }
+
+/* =================================================
+   LINNEO — CHATBOT
+   Diseño natural: beige, verde musgo y ocre
+================================================= */
+
+/* Botón flotante para abrir el chat */
+#chat_btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 60px;
+    min-height: 60px;
+    padding: 14px 20px;
+
+    background-color: var(--verde-musgo);
+    color: var(--tarjeta);
+
+    border: 2px solid var(--ocre);
+    border-radius: 50px;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 14px rgba(35, 55, 42, 0.20);
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+    z-index: 10000;
+}
+
+#chat_btn:hover {
+    background-color: var(--verde-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgba(35, 55, 42, 0.25);
+}
+
+/* Ventana principal del chatbot */
+#chat_box {
+    position: fixed;
+    right: 24px;
+    bottom: 100px;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 370px;
+    max-width: calc(100vw - 30px);
+
+    height: 520px;
+    max-height: calc(100dvh - 125px);
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    background-color: var(--tarjeta);
+    color: var(--texto);
+
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+
+    box-shadow: 0 8px 30px rgba(35, 55, 42, 0.20);
+
+    z-index: 9999;
+}
+
+/* Respeta el atributo hidden que controla JavaScript */
+#chat_box[hidden] {
+    display: none !important;
+}
+
+/* Encabezado del chatbot */
+#chat_box header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+    padding: 17px 20px;
+
+    background-color: var(--verde-musgo);
+    color: white;
+
+    border-bottom: 3px solid var(--ocre);
+}
+
+#chat_box header h2,
+#chat_box header h3 {
+    margin: 0;
+    color: white;
+    font-size: 1.25rem;
+}
+
+/* Botón para cerrar el chat */
+#chat_cerrar_btn {
+    width: 34px;
+    height: 34px;
+
+    background-color: transparent;
+    color: white;
+
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+
+    font-size: 20px;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+#chat_cerrar_btn:hover {
+    background-color: var(--verde-hover);
+}
+
+/* Historial de mensajes */
+#historial_mensajes {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    padding: 18px;
+
+    overflow-y: auto;
+    scroll-behavior: smooth;
+
+    background-color: var(--fondo);
+}
+
+/* Mensajes enviados por el usuario */
+.mensaje_usuario,
+.mensajes_propios {
+    align-self: flex-end;
+
+    max-width: 82%;
+    padding: 11px 15px;
+
+    background-color: var(--verde-musgo);
+    color: white;
+
+    border: 1px solid var(--verde-hover);
+    border-radius: 15px 15px 3px 15px;
+
+    text-align: left;
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Mensajes enviados por Linneo */
+.mensaje_asistente,
+.mensajes {
+    align-self: flex-start;
+
+    max-width: 82%;
+    padding: 11px 15px;
+
+    background-color: var(--beige);
+    color: var(--texto);
+
+    border: 1px solid var(--borde);
+    border-radius: 15px 15px 15px 3px;
+
+    text-align: left;
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Mensajes de error */
+.mensaje_error {
+    align-self: center;
+
+    max-width: 90%;
+    padding: 10px 14px;
+
+    background-color: #f4e3dc;
+    color: var(--terracota-hover);
+
+    border: 1px solid var(--terracota);
+    border-radius: 10px;
+
+    font-size: 0.9rem;
+}
+
+/* Formulario inferior del chat */
+#form_chat {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 13px;
+
+    background-color: var(--tarjeta);
+    border-top: 1px solid var(--borde);
+}
+
+/* Campo donde se escribe el mensaje */
+#bar_mensajes {
+    flex: 1;
+    min-width: 0;
+
+    padding: 12px 14px;
+
+    background-color: white;
+    color: var(--texto);
+
+    border: 1px solid var(--borde);
+    border-radius: 25px;
+
+    font-family: inherit;
+    font-size: 15px;
+}
+
+#bar_mensajes:focus {
+    outline: none;
+    border-color: var(--verde-musgo);
+    box-shadow: 0 0 0 2px rgba(76, 99, 67, 0.15);
+}
+
+#bar_mensajes::placeholder {
+    color: var(--texto-secundario);
+}
+
+/* Botón de enviar */
+#enviar_mensaje_btn {
+    flex-shrink: 0;
+
+    padding: 11px 16px;
+
+    background-color: var(--terracota);
+    color: white;
+
+    border: none;
+    border-radius: 25px;
+
+    font-family: inherit;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+#enviar_mensaje_btn:hover {
+    background-color: var(--terracota-hover);
+    transform: scale(1.04);
+}
+
+#enviar_mensaje_btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Barra de desplazamiento */
+#historial_mensajes::-webkit-scrollbar {
+    width: 7px;
+}
+
+#historial_mensajes::-webkit-scrollbar-thumb {
+    background-color: var(--borde);
+    border-radius: 10px;
+}
+
+/* Adaptación a móviles */
+@media (max-width: 600px) {
+    #chat_box {
+        right: 10px;
+        bottom: 85px;
+
+        width: calc(100vw - 20px);
+        height: min(520px, calc(100dvh - 105px));
+        max-height: calc(100dvh - 105px);
+    }
+
+    #chat_btn {
+        right: 18px;
+        bottom: 18px;
+    }
+}
