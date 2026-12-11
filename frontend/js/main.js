@@ -1050,20 +1050,6 @@ function actualizarBotonesFavoritos() {
 // =====================================================
 
 
-// =====================================================
-// CHATBOT LINNEO: ELEMENTOS
-// =====================================================
-
-const chatBtn = document.getElementById("chat_btn");
-const chatBox = document.getElementById("chat_box");
-const cerrarChatBtn = document.getElementById("chat_cerrar_btn");
-
-const barraMensajes = document.getElementById("bar_mensajes");
-const historialMensajes = document.getElementById("historial_mensajes");
-
-const formChat = document.getElementById("form_chat");
-const enviarMensajeBtn = document.getElementById("enviar_mensaje_btn");
-
 
 // =====================================================
 // ABRIR CHAT
