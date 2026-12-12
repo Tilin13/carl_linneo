@@ -32,7 +32,7 @@
             type="button"
             aria-label="Buscar productos"
         >
-            🔍
+            🔍︎
         </button>
 
         <button
@@ -44,6 +44,21 @@
             🛒
         </button>
 
+        <div id="carrito_productos">
+            <h5 id="cantidad_productos"></h5>
+        </div>
+
+        <button
+            class="button"
+            id="favoritos_btn"
+            type="button"
+            aria-label="Abrir favoritos"
+            aria-controls="favoritos_bar"
+            aria-expanded="false"
+        >
+            ♡
+        </button>
+
         <button
             class="button"
             id="menubtn"
@@ -53,11 +68,17 @@
             ☰
         </button>
 
+        <!-- Sesión del usuario -->
+
         {% if current_user.is_authenticated %}
 
             <span class="usuario-saludo">
                 Hola, {{ current_user.username }}
             </span>
+
+            <a class="enlace-cuenta" href="{{ url_for('mi_cuenta') }}">
+                Mi cuenta
+            </a>
 
             <form
                 class="form-cerrar-sesion"
@@ -70,7 +91,7 @@
                     value="{{ csrf_token() }}"
                 >
 
-                <button class="button" type="submit">
+                <button type="submit" class="button">
                     Cerrar sesión
                 </button>
             </form>
@@ -87,7 +108,7 @@
 
         {% endif %}
 
-        <!-- BUSCADOR -->
+        <!-- Buscador -->
 
         <div id="busqueda_div">
 
@@ -110,7 +131,6 @@
         </div>
 
     </header>
-
 
     <!-- =========================================
          PRESENTACIÓN DE BÚSQUEDA
@@ -220,26 +240,111 @@
          CARRITO
     ========================================== -->
 
-    <nav
-        class="barra"
-        id="carrito_bar"
-        aria-label="Carrito de compras"
-    >
+    <nav id="carrito_bar" class="barra" aria-label="Mi carrito">
 
-        <h1>CARRITO</h1>
+        <h1>MI CARRITO</h1>
 
-        <div>
+        <table>
 
-            <h2>Subtotal</h2>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Eliminar</th>
+                </tr>
+            </thead>
 
-        </div>
+            <tbody id="lista_carrito">
+
+                <tr>
+                    <td colspan="4">
+                        El carrito está vacío.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <h3>
+            Subtotal:
+            <span id="subtotal_carrito">$0.00</span>
+        </h3>
 
         <button
-            class="button"
             type="button"
             id="comprar_carrito_btn"
+            class="button"
         >
             Comprar
+        </button>
+
+        <button
+            type="button"
+            id="cerrar_carrito"
+            class="button"
+        >
+            Cerrar carrito
+        </button>
+
+    </nav>
+
+
+    <!-- =================================
+         PANEL DE FAVORITOS
+    ================================== -->
+
+    <nav
+        id="favoritos_bar"
+        class="barra"
+        aria-label="Mis favoritos"
+    >
+
+        <h1>MIS FAVORITOS</h1>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Eliminar</th>
+                </tr>
+            </thead>
+
+            <tbody id="contenido_favoritos">
+
+                <tr>
+                    <td colspan="4">
+                        No tienes productos favoritos.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <h3>
+            Subtotal:
+            <span id="subtotal_favoritos">$0.00</span>
+        </h3>
+
+        <button
+            type="button"
+            id="comprar_favoritos_btn"
+            class="button"
+        >
+            Comprar
+        </button>
+
+        <button
+            type="button"
+            id="cerrar_favoritos"
+            class="button"
+        >
+            Cerrar favoritos
         </button>
 
     </nav>

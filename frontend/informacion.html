@@ -266,16 +266,100 @@
     <!-- =================================
          BOTÓN DE CHAT
     ================================== -->
+<section
+    id="chat_box"
+    aria-label="Asistente virtual Linneo"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="false"
+    hidden
+>
 
-    <button
-        id="chat_btn"
-        class="button"
-        type="button"
-        aria-label="Abrir chat"
+    <header class="chat_encabezado">
+
+        <div class="chat_identidad">
+
+            <div class="chat_avatar" aria-hidden="true">
+                🌿
+            </div>
+
+            <div class="chat_info">
+                <h2>Linneo</h2>
+                <span>
+                    <span class="estado_online"></span>
+                    Asistente virtual
+                </span>
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            id="chat_cerrar_btn"
+            class="chat_cerrar"
+            aria-label="Cerrar conversación"
+        >
+            ✕
+        </button>
+
+    </header>
+
+    <div
+        id="historial_mensajes"
+        role="log"
+        aria-live="polite"
+        aria-label="Historial de conversación"
     >
-        💬
-    </button>
 
+        <div class="mensaje_asistente">
+            ¡Hola! Soy Linneo, tu asistente virtual. 🌿
+
+            Estoy aquí para ayudarte a descubrir nuestros
+            productos y resolver tus dudas.
+
+            ¿Qué estás buscando hoy?
+        </div>
+
+    </div>
+
+    <form id="form_chat" autocomplete="off">
+
+        <input
+            type="text"
+            id="bar_mensajes"
+            name="mensaje"
+            placeholder="Escribe tu mensaje..."
+            maxlength="4000"
+            autocomplete="off"
+            aria-label="Escribe tu mensaje"
+            required
+        >
+
+        <button
+            type="submit"
+            id="enviar_mensaje_btn"
+            aria-label="Enviar mensaje"
+        >
+            ➤
+        </button>
+
+    </form>
+
+</section>
+
+<!-- BOTÓN FLOTANTE -->
+
+<button
+    id="chat_btn"
+    class="button"
+    type="button"
+    aria-label="Abrir asistente virtual"
+    aria-controls="chat_box"
+    aria-expanded="false"
+    title="Hablar con Linneo"
+>
+    💬
+</button>
 
     <!-- =================================
          CARRITO
