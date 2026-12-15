@@ -4012,9 +4012,10 @@ def registrarse():
             "confirm_password", ""
         )
 
-        if not re.fullmatch(r"[a-zA-Z0-9_.-]{3,80}", username):
+        if not re.fullmatch(r"[a-zA-Z0-9_. -]{3,80}", username):
             flash(
-                "El usuario debe tener entre 3 y 80 caracteres válidos.",
+                "El nombre de usuario debe tener entre 3 y 80 caracteres. "
+                "Puedes utilizar letras, números y espacios.",
                 "error",
             )
 
