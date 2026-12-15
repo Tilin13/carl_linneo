@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,14 +8,13 @@
     <title>Administración | Linneo</title>
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#344b35">
 
-    <!-- Estilos generales -->
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/variables.css') }}"
     >
 
-    <!-- JavaScript -->
     <script
         src="{{ url_for('static', filename='js/main.js') }}"
         defer
@@ -23,494 +22,809 @@
 </head>
 
 <body>
-    <main class="admin-pagina">
 
-        <header class="admin-encabezado">
-            <div>
-                <p class="admin-etiqueta">LINNEO · PANEL DE CONTROL</p>
-                <h1>Administración</h1>
-                <p class="admin-descripcion">
-                    Gestiona el inventario, los productos y los usuarios
-                    registrados en tu tienda.
-                </p>
-            </div>
-        </header>
-        <p
-            id="mensaje_admin"
-            class="admin-mensaje"
-            role="status"
-            aria-live="polite"
-        ></p>
+<main class="admin-pagina">
 
-        <!-- Inventario -->
-        <section class="admin-seccion" aria-labelledby="titulo_inventario">
-            <div class="admin-seccion-encabezado">
-                <div>
-                    <p class="admin-etiqueta">PRODUCTOS</p>
-                    <h2 id="titulo_inventario">Inventario</h2>
-                    <p class="admin-ayuda">
-                        Consulta y administra los productos de la tienda.
-                    </p>
-                </div>
-            </div>
+    <!-- ================================================== -->
+    <!-- ENCABEZADO -->
+    <!-- ================================================== -->
 
-            <div id="inventario_section" class="admin-lista">
-                <!-- main.js cargará aquí los productos -->
-            </div>
-        </section>
-
-        <!-- Formulario para crear o editar productos -->
-        <section class="admin-seccion" aria-labelledby="titulo_formulario">
-            <div class="admin-seccion-encabezado">
-                <div>
-                    <p class="admin-etiqueta">GESTIÓN DE PRODUCTOS</p>
-
-                    <h2 id="titulo_formulario">Añadir producto</h2>
-
-                    <p class="admin-ayuda">
-                        Completa los datos para registrar un producto.
-                    </p>
-                </div>
-            </div>
-
-            <form id="modificar_inv" class="admin-formulario">
-
-                <!-- Se conserva para identificar el producto editado -->
-                <input
-                    type="hidden"
-                    id="codigo_original"
-                    value=""
-                >
-
-                <div class="admin-campo">
-                    <label for="codigo">Código del producto</label>
-                    <input
-                        id="codigo"
-                        name="codigo"
-                        type="text"
-                        maxlength="80"
-                        autocomplete="off"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="nombre">Nombre</label>
-                    <input
-                        id="nombre"
-                        name="nombre"
-                        type="text"
-                        maxlength="200"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="categoria">Categoría</label>
-                    <input
-                        id="categoria"
-                        name="categoria"
-                        type="text"
-                        maxlength="100"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="precio_compra">Precio de compra</label>
-                    <input
-                        id="precio_compra"
-                        name="precio_compra"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputmode="decimal"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="precio_manofactura">
-                        Precio de producción
-                    </label>
-                    <input
-                        id="precio_manofactura"
-                        name="precio_manofactura"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputmode="decimal"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="precio_venta">Precio de venta</label>
-                    <input
-                        id="precio_venta"
-                        name="precio_venta"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputmode="decimal"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="stock">Stock inicial</label>
-                    <input
-                        id="stock"
-                        name="stock"
-                        type="number"
-                        min="0"
-                        step="1"
-                        inputmode="numeric"
-                        required
-                    >
-                </div>
-
-                <div class="admin-acciones admin-formulario-completo">
-                    <button
-                        type="submit"
-                        class="admin-boton admin-boton-principal"
-                    >
-                        Guardar producto
-                    </button>
-
-                    <button
-                        type="button"
-                        id="cancelar_edicion"
-                        class="admin-boton admin-boton-secundario"
-                    >
-                        Cancelar
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Añadir stock -->
-        <section class="admin-seccion" aria-labelledby="titulo_stock">
-            <div class="admin-seccion-encabezado">
-                <div>
-                    <p class="admin-etiqueta">EXISTENCIAS</p>
-                    <h2 id="titulo_stock">Añadir stock</h2>
-                    <p class="admin-ayuda">
-                        Añade unidades a un producto existente.
-                    </p>
-                </div>
-            </div>
-
-            <form id="form_stock" class="admin-formulario admin-formulario-stock">
-
-                <div class="admin-campo">
-                    <label for="producto_codigo">
-                        Código del producto
-                    </label>
-                    <input
-                        id="producto_codigo"
-                        name="producto_codigo"
-                        type="text"
-                        maxlength="80"
-                        required
-                    >
-                </div>
-
-                <div class="admin-campo">
-                    <label for="cantidad_producto">
-                        Unidades a añadir
-                    </label>
-                    <input
-                        id="cantidad_producto"
-                        name="cantidad_producto"
-                        type="number"
-                        min="1"
-                        step="1"
-                        inputmode="numeric"
-                        required
-                    >
-                </div>
-
-                <div class="admin-acciones admin-formulario-completo">
-                    <button
-                        type="submit"
-                        class="admin-boton admin-boton-principal"
-                    >
-                        Añadir unidades
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Usuarios registrados -->
-        <section class="admin-seccion" aria-labelledby="titulo_clientes">
-            <div class="admin-seccion-encabezado">
-                <div>
-                    <p class="admin-etiqueta">CUENTAS</p>
-                    <h2 id="titulo_clientes">Usuarios registrados</h2>
-                    <p class="admin-ayuda">
-                        Consulta los usuarios registrados en la plataforma.
-                    </p>
-                </div>
-            </div>
-
-            <div id="clientes_section" class="admin-lista">
-                <!-- main.js cargará aquí los usuarios -->
-            </div>
-        </section>
-
-<!-- PROMOCIONES -->
-<section id="marketing" class="admin-seccion">
-    <div class="admin-seccion-encabezado">
-        <div>
-            <p class="admin-etiqueta">MARKETING</p>
-            <h2>Crear promoción</h2>
-            <p class="admin-ayuda">Configura descuentos para tus productos.</p>
-        </div>
-    </div>
-
-    <form id="admin_promociones" class="admin-formulario">
-        <div class="admin-campo">
-            <label for="codigo_promocion">Código del producto</label>
-            <input type="text" id="codigo_promocion" required>
-        </div>
-
-        <div class="admin-campo">
-            <label for="descuento_promocion">Descuento porcentual</label>
-            <input type="number" id="descuento_promocion"
-                   min="1" max="90" step="0.01" required>
-        </div>
-
-        <div class="admin-campo">
-            <label for="inicio_promocion">Inicio</label>
-            <input type="datetime-local" id="inicio_promocion" required>
-        </div>
-
-        <div class="admin-campo">
-            <label for="fin_promocion">Finalización</label>
-            <input type="datetime-local" id="fin_promocion" required>
-        </div>
-
-        <div class="admin-acciones admin-formulario-completo">
-            <button type="submit" class="admin-boton admin-boton-principal">
-                Crear oferta
-            </button>
-        </div>
-    </form>
-
-    <p id="mensaje_promociones" role="status" aria-live="polite"></p>
-
-    <h3>Promociones existentes</h3>
-    <div id="lista_promociones" class="admin-lista">
-        Cargando promociones...
-    </div>
-</section>
-
-<!-- CUPONES -->
-<section id="cupones" class="admin-seccion">
-    <div class="admin-seccion-encabezado">
-        <div>
-            <p class="admin-etiqueta">MARKETING</p>
-            <h2>Gestión de cupones</h2>
-            <p class="admin-ayuda">Genera cupones QR y administra sus descuentos.</p>
-        </div>
-    </div>
-
-    <form id="form_cupones" class="admin-formulario">
-        <div class="admin-campo">
-            <label for="cupon_descuento">Descuento porcentual</label>
-            <input type="number" id="cupon_descuento"
-                   min="1" max="90" step="0.01" required>
-        </div>
-
-        <div class="admin-campo">
-            <label for="cupon_categoria">Categoría</label>
-            <select id="cupon_categoria" required>
-                <option value="">Selecciona una categoría</option>
-                <option value="Mariposas">Mariposas</option>
-                <option value="Escarabajos">Escarabajos</option>
-                <option value="Odonatos">Odonatos</option>
-            </select>
-        </div>
-
-        <div class="admin-acciones admin-formulario-completo">
-            <button type="submit" class="admin-boton admin-boton-principal">
-                Generar cupón QR
-            </button>
-        </div>
-    </form>
-
-    <p id="mensaje_cupones" role="status" aria-live="polite"></p>
-    <div id="cupon_generado"></div>
-
-    <h3>Cupones existentes</h3>
-    <div class="admin-lista">
-        <table>
-            <thead>
-                <tr>
-                    <th>Código</th>
-                    <th>QR</th>
-                    <th>Descuento</th>
-                    <th>Categoría</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody id="lista_cupones">
-                <tr><td colspan="5">Cargando cupones...</td></tr>
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<!-- FICHAS TÉCNICAS: SECCIÓN INDEPENDIENTE -->
-<section class="admin-seccion" id="seccion_fichas">
-    <div class="admin-seccion-encabezado">
-        <div>
-            <p class="admin-etiqueta">INFORMACIÓN CIENTÍFICA</p>
-            <h2>Fichas técnicas</h2>
-            <p class="admin-ayuda">
-                Administra los detalles individuales de cada producto.
-            </p>
-        </div>
-    </div>
-
-    <div id="lista_fichas" class="admin-lista"></div>
-</section>
-
-
-<section id="cupones" class="admin-seccion">
-
-    <div class="admin-seccion-encabezado">
-        <div>
-            <p class="admin-etiqueta">MARKETING</p>
-            <h2>Gestión de cupones</h2>
-            <p class="admin-ayuda">
-                Genera cupones QR y administra sus descuentos.
-            </p>
-        </div>
-    </div>
-
-    <form id="form_cupones" class="admin-formulario">
-
-        <div class="admin-campo">
-            <label for="cupon_descuento">
-                Descuento porcentual
-            </label>
-
-            <input
-                type="number"
-                id="cupon_descuento"
-                min="1"
-                max="90"
-                step="0.01"
-                required
-            >
-        </div>
-
-        <div class="admin-campo">
-            <label for="cupon_categoria">
-                Categoría
-            </label>
-
-            <select id="cupon_categoria" required>
-                <option value="">
-                    Selecciona una categoría
-                </option>
-                <option value="Mariposas">
-                    Mariposas
-                </option>
-                <option value="Escarabajos">
-                    Escarabajos
-                </option>
-                <option value="Odonatos">
-                    Odonatos
-                </option>
-            </select>
-            
-<section
-    class="admin-seccion"
-    id="seccion_fichas"
->
-
-    <div class="admin-seccion-encabezado">
+    <header class="admin-encabezado">
 
         <div>
             <p class="admin-etiqueta">
-                INFORMACIÓN CIENTÍFICA
+                LINNEO · PANEL DE CONTROL
             </p>
 
-            <h2>Fichas técnicas</h2>
+            <h1>Administración</h1>
 
-            <p class="admin-ayuda">
-                Administra los detalles individuales
-                de cada producto del catálogo.
+            <p class="admin-descripcion">
+                Administra tu tienda, productos, inventario,
+                clientes y herramientas comerciales.
             </p>
         </div>
 
-    </div>
+        <nav class="admin-navegacion" aria-label="Navegación administrativa">
 
-    <div id="lista_fichas" class="admin-lista">
-        <!-- JavaScript cargará las fichas -->
-    </div>
+            <a href="#inventario_section">Inventario</a>
+            <a href="#modificar_inv">Productos</a>
+            <a href="#form_stock">Existencias</a>
+            <a href="#clientes_section">Usuarios</a>
+            <a href="#marketing">Marketing</a>
+            <a href="#cupones">Cupones</a>
+            <a href="#seccion_fichas">Fichas científicas</a>
+
+        </nav>
+
+    </header>
 
 
-</section>
-        </div>
-
-        <div class="admin-acciones admin-formulario-completo">
-
-            <button
-                type="submit"
-                class="admin-boton admin-boton-principal"
-            >
-                Generar cupón QR
-            </button>
-
-        </div>
-
-    </form>
+    <!-- MENSAJES GENERALES -->
 
     <p
-        id="mensaje_cupones"
+        id="mensaje_admin"
+        class="admin-mensaje"
         role="status"
         aria-live="polite"
     ></p>
 
-    <div id="cupon_generado"></div>
 
-    <h3>Cupones existentes</h3>
+    <!-- ================================================== -->
+    <!-- 1. INVENTARIO -->
+    <!-- ================================================== -->
 
-    <div class="admin-lista">
-        <table>
-            <thead>
-                <tr>
-                    <th>Código</th>
-                    <th>QR</th>
-                    <th>Descuento</th>
-                    <th>Categoría</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
+    <section
+        class="admin-seccion"
+        id="seccion_inventario"
+        aria-labelledby="titulo_inventario"
+    >
 
-            <tbody id="lista_cupones">
-                <tr>
-                    <td colspan="5">
-                        Cargando cupones...
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+        <div class="admin-seccion-encabezado">
 
-</section>
+            <div>
+                <p class="admin-etiqueta">PRODUCTOS</p>
+
+                <h2 id="titulo_inventario">
+                    Inventario
+                </h2>
+
+                <p class="admin-ayuda">
+                    Consulta todos los productos registrados,
+                    sus precios y existencias.
+                </p>
+            </div>
+
+        </div>
+
+        <div
+            id="inventario_section"
+            class="admin-lista"
+            aria-live="polite"
+        >
+            Cargando inventario...
+        </div>
+
+    </section>
 
 
+    <!-- ================================================== -->
+    <!-- 2. REGISTRAR Y EDITAR PRODUCTOS -->
+    <!-- ================================================== -->
 
-        <!-- Pie de página -->
-        <footer class="admin-footer">
-            <p>Linneo · Panel de administración</p>
-        </footer>
+    <section
+        class="admin-seccion"
+        aria-labelledby="titulo_formulario"
+    >
 
-    </main>
+        <div class="admin-seccion-encabezado">
+
+            <div>
+                <p class="admin-etiqueta">
+                    GESTIÓN DE PRODUCTOS
+                </p>
+
+                <h2 id="titulo_formulario">
+                    Añadir producto
+                </h2>
+
+                <p class="admin-ayuda">
+                    Registra un producto nuevo o modifica
+                    la información de uno existente.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form
+            id="modificar_inv"
+            class="admin-formulario"
+            autocomplete="off"
+        >
+
+            <input
+                type="hidden"
+                id="codigo_original"
+                name="codigo_original"
+                value=""
+            >
+
+
+            <div class="admin-campo">
+
+                <label for="codigo">
+                    Código del producto
+                </label>
+
+                <input
+                    id="codigo"
+                    name="codigo"
+                    type="text"
+                    maxlength="80"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="nombre">
+                    Nombre del producto
+                </label>
+
+                <input
+                    id="nombre"
+                    name="nombre"
+                    type="text"
+                    maxlength="200"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="categoria">
+                    Categoría
+                </label>
+
+                <select
+                    id="categoria"
+                    name="categoria"
+                    required
+                >
+
+                    <option value="">
+                        Selecciona una categoría
+                    </option>
+
+                    <option value="Mariposas">
+                        Mariposas
+                    </option>
+
+                    <option value="Escarabajos">
+                        Escarabajos
+                    </option>
+
+                    <option value="Odonatos">
+                        Odonatos
+                    </option>
+
+                    <option value="Fósiles">
+                        Fósiles
+                    </option>
+
+                    <option value="Esqueletos">
+                        Esqueletos
+                    </option>
+
+                    <option value="Minerales">
+                        Minerales
+                    </option>
+
+                    <option value="Cuarzos">
+                        Cuarzos
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="precio_compra">
+                    Precio de compra
+                </label>
+
+                <input
+                    id="precio_compra"
+                    name="precio_compra"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="precio_manofactura">
+                    Precio de producción
+                </label>
+
+                <input
+                    id="precio_manofactura"
+                    name="precio_manofactura"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="precio_venta">
+                    Precio de venta
+                </label>
+
+                <input
+                    id="precio_venta"
+                    name="precio_venta"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="stock">
+                    Existencias
+                </label>
+
+                <input
+                    id="stock"
+                    name="stock"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-acciones admin-formulario-completo">
+
+                <button
+                    type="submit"
+                    class="admin-boton admin-boton-principal"
+                >
+                    Guardar producto
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelar_edicion"
+                    class="admin-boton admin-boton-secundario"
+                >
+                    Cancelar edición
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- 3. CONTROL DE EXISTENCIAS -->
+    <!-- ================================================== -->
+
+    <section
+        class="admin-seccion"
+        aria-labelledby="titulo_stock"
+    >
+
+        <div class="admin-seccion-encabezado">
+
+            <div>
+                <p class="admin-etiqueta">
+                    CONTROL DE EXISTENCIAS
+                </p>
+
+                <h2 id="titulo_stock">
+                    Añadir stock
+                </h2>
+
+                <p class="admin-ayuda">
+                    Incrementa las existencias de productos
+                    que ya están registrados.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form
+            id="form_stock"
+            class="admin-formulario admin-formulario-stock"
+        >
+
+            <div class="admin-campo">
+
+                <label for="producto_codigo">
+                    Código del producto
+                </label>
+
+                <input
+                    id="producto_codigo"
+                    name="producto_codigo"
+                    type="text"
+                    maxlength="80"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="cantidad_producto">
+                    Unidades que deseas añadir
+                </label>
+
+                <input
+                    id="cantidad_producto"
+                    name="cantidad_producto"
+                    type="number"
+                    min="1"
+                    max="1000000"
+                    step="1"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-acciones admin-formulario-completo">
+
+                <button
+                    type="submit"
+                    class="admin-boton admin-boton-principal"
+                >
+                    Añadir unidades
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- 4. USUARIOS REGISTRADOS -->
+    <!-- ================================================== -->
+
+    <section
+        class="admin-seccion"
+        aria-labelledby="titulo_clientes"
+    >
+
+        <div class="admin-seccion-encabezado">
+
+            <div>
+                <p class="admin-etiqueta">
+                    CUENTAS
+                </p>
+
+                <h2 id="titulo_clientes">
+                    Usuarios registrados
+                </h2>
+
+                <p class="admin-ayuda">
+                    Consulta las cuentas registradas en Linneo,
+                    sus correos y sus roles.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div
+            id="clientes_section"
+            class="admin-lista"
+            aria-live="polite"
+        >
+            Cargando usuarios...
+        </div>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- 5. PROMOCIONES -->
+    <!-- ================================================== -->
+
+    <section
+        id="marketing"
+        class="admin-seccion"
+        aria-labelledby="titulo_promociones"
+    >
+
+        <div class="admin-seccion-encabezado">
+
+            <div>
+                <p class="admin-etiqueta">
+                    MARKETING
+                </p>
+
+                <h2 id="titulo_promociones">
+                    Crear promoción
+                </h2>
+
+                <p class="admin-ayuda">
+                    Configura descuentos temporales para
+                    productos específicos de tu catálogo.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form
+            id="admin_promociones"
+            class="admin-formulario"
+        >
+
+            <div class="admin-campo">
+
+                <label for="codigo_promocion">
+                    Código del producto
+                </label>
+
+                <input
+                    id="codigo_promocion"
+                    name="codigo"
+                    type="text"
+                    maxlength="80"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="descuento_promocion">
+                    Descuento porcentual
+                </label>
+
+                <input
+                    id="descuento_promocion"
+                    name="descuento"
+                    type="number"
+                    min="1"
+                    max="90"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="inicio_promocion">
+                    Fecha de inicio
+                </label>
+
+                <input
+                    id="inicio_promocion"
+                    name="inicio"
+                    type="datetime-local"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="fin_promocion">
+                    Fecha de finalización
+                </label>
+
+                <input
+                    id="fin_promocion"
+                    name="fin"
+                    type="datetime-local"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-acciones admin-formulario-completo">
+
+                <button
+                    type="submit"
+                    class="admin-boton admin-boton-principal"
+                >
+                    Crear promoción
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <p
+            id="mensaje_promociones"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+
+        <div class="admin-subseccion">
+
+            <h3>Promociones existentes</h3>
+
+            <div
+                id="lista_promociones"
+                class="admin-lista"
+            >
+                Cargando promociones...
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- 6. CUPONES QR -->
+    <!-- ================================================== -->
+
+    <section
+        id="cupones"
+        class="admin-seccion"
+        aria-labelledby="titulo_cupones"
+    >
+
+        <div class="admin-seccion-encabezado">
+
+            <div>
+                <p class="admin-etiqueta">
+                    MARKETING
+                </p>
+
+                <h2 id="titulo_cupones">
+                    Gestión de cupones
+                </h2>
+
+                <p class="admin-ayuda">
+                    Genera códigos QR con descuentos
+                    aplicables a categorías de productos.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form
+            id="form_cupones"
+            class="admin-formulario"
+        >
+
+            <div class="admin-campo">
+
+                <label for="cupon_descuento">
+                    Descuento porcentual
+                </label>
+
+                <input
+                    id="cupon_descuento"
+                    name="descuento"
+                    type="number"
+                    min="1"
+                    max="90"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+
+            <div class="admin-campo">
+
+                <label for="cupon_categoria">
+                    Categoría del cupón
+                </label>
+
+                <select
+                    id="cupon_categoria"
+                    name="categoria"
+                    required
+                >
+
+                    <option value="">
+                        Selecciona una categoría
+                    </option>
+
+                    <option value="Mariposas">
+                        Mariposas
+                    </option>
+
+                    <option value="Escarabajos">
+                        Escarabajos
+                    </option>
+
+                    <option value="Odonatos">
+                        Odonatos
+                    </option>
+
+                    <option value="Fósiles">
+                        Fósiles
+                    </option>
+
+                    <option value="Esqueletos">
+                        Esqueletos
+                    </option>
+
+                    <option value="Minerales">
+                        Minerales
+                    </option>
+
+                    <option value="Cuarzos">
+                        Cuarzos
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="admin-acciones admin-formulario-completo">
+
+                <button
+                    type="submit"
+                    class="admin-boton admin-boton-principal"
+                >
+                    Generar cupón QR
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <p
+            id="mensaje_cupones"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+
+        <!-- Resultado del cupón recién generado -->
+
+        <div
+            id="cupon_generado"
+            class="admin-lista"
+        ></div>
+
+
+        <!-- Tabla de cupones existentes -->
+
+        <div class="admin-subseccion">
+
+            <h3>Cupones existentes</h3>
+
+            <div class="admin-lista">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>QR</th>
+                            <th>Descuento</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lista_cupones">
+
+                        <tr>
+                            <td colspan="5">
+                                Cargando cupones...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- 7. FICHAS TÉCNICAS CIENTÍFICAS -->
+    <!-- ================================================== -->
+
+    <section
+        class="admin-seccion"
+        id="seccion_fichas"
+        aria-labelledby="titulo_fichas"
+    >
+
+        <div class="admin-seccion-encabezado">
+
+            <div>
+                <p class="admin-etiqueta">
+                    INFORMACIÓN CIENTÍFICA
+                </p>
+
+                <h2 id="titulo_fichas">
+                    Fichas técnicas
+                </h2>
+
+                <p class="admin-ayuda">
+                    Administra la información científica
+                    individual de cada producto de Linneo.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="lista_fichas"
+            class="admin-lista"
+            aria-live="polite"
+        >
+            Cargando fichas técnicas...
+        </div>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- PIE DE PÁGINA -->
+    <!-- ================================================== -->
+
+    <footer class="admin-footer">
+
+        <p>
+            Linneo · Panel de administración
+        </p>
+
+        <p>
+            Gestión de inventario, productos e información científica.
+        </p>
+
+    </footer>
+
+</main>
+
 </body>
 </html>
