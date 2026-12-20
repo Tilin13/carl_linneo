@@ -160,43 +160,102 @@
          NOVEDADES
     ================================== -->
 
-    <nav id="novedades_bar" aria-label="Novedades">
+<!-- =========================================
+     NOVEDADES LINNEO
+========================================= -->
 
-        <h1>NOVEDADES</h1>
+<section id="novedades_bar" aria-labelledby="titulo_novedades">
 
-        <div class="novedades-contenido">
+    <div class="novedades-encabezado">
 
-            <button
-                class="button"
-                id="atras_novedades"
-                type="button"
-                aria-label="Novedad anterior"
-            >
-                ➡⬅️
-            </button>
+        <span class="novedades-etiqueta">
+            LINNEO · HISTORIA NATURAL
+        </span>
+
+        <h1 id="titulo_novedades">
+            Novedades de nuestra colección
+        </h1>
+
+        <p>
+            Descubre nuevos ejemplares, piezas especiales
+            y productos que se incorporan a nuestro catálogo.
+        </p>
+
+    </div>
+
+    <article class="novedad-tarjeta">
+
+        <div class="novedad-imagen-contenedor">
+
+            <span id="novedad_etiqueta" class="novedad-etiqueta">
+                NUEVO INGRESO
+            </span>
 
             <img
                 id="imagen"
-                src="novedades/1.jpg"
-                alt="Novedad actual"
-                height="100"
-                width="120"
+                src="/novedades/1.jpg"
+                alt="Nueva pieza de la colección Linneo"
             >
-
-            <button
-                class="button"
-                id="adelante_novedades"
-                type="button"
-                aria-label="Novedad siguiente"
-            >
-                ⬅️
-            </button>
-
-            <p id="contador">1</p>
 
         </div>
 
-    </nav>
+        <div class="novedad-informacion">
+
+            <span id="novedad_fecha" class="novedad-fecha">
+                Diciembre 2026
+            </span>
+
+            <h2 id="novedad_titulo">
+                Descubre nuestras novedades
+            </h2>
+
+            <p id="novedad_descripcion">
+                Conoce las nuevas piezas que llegan a nuestra
+                colección de historia natural.
+            </p>
+
+            <a
+                id="novedad_enlace"
+                href="/catalogo"
+                class="novedad-boton"
+            >
+                Descubrir colección →
+            </a>
+
+        </div>
+
+    </article>
+
+    <div class="novedades-controles">
+
+        <button
+            id="atras_novedades"
+            type="button"
+            aria-label="Novedad anterior"
+        >
+            ←
+        </button>
+
+        <span id="contador" aria-live="polite">
+            1 / 3
+        </span>
+
+        <button
+            id="adelante_novedades"
+            type="button"
+            aria-label="Novedad siguiente"
+        >
+            →
+        </button>
+
+    </div>
+
+    <p class="novedades-pie">
+        Cada pieza cuenta una historia.
+        Descubre la tuya en Linneo.
+    </p>
+
+</section>
 
 
     <!-- =================================

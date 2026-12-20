@@ -4958,6 +4958,379 @@ a {
     margin: 0;
 }
 
+/* =========================================
+   LINNEO — NOVEDADES
+   Diseño editorial de historia natural
+========================================= */
+
+#novedades_bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 55px 20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #f3efe3,
+            #e9e3d2
+        );
+
+    border-top: 1px solid var(--borde);
+    border-bottom: 1px solid var(--borde);
+}
+
+/* Encabezado */
+
+.novedades-encabezado {
+    width: min(850px, 100%);
+    text-align: center;
+}
+
+.novedades-etiqueta {
+    display: inline-block;
+
+    margin-bottom: 12px;
+
+    color: var(--terracota);
+
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.novedades-encabezado h1 {
+    margin: 0 0 12px;
+
+    color: var(--verde-musgo);
+
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+
+    letter-spacing: .02em;
+}
+
+.novedades-encabezado p {
+    max-width: 650px;
+    margin: 0 auto;
+
+    color: var(--texto-secundario);
+
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+/* Tarjeta principal */
+
+.novedad-tarjeta {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(0, .85fr);
+
+    width: min(1050px, 100%);
+    min-height: 370px;
+
+    overflow: hidden;
+
+    background: var(--tarjeta);
+
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+
+    box-shadow:
+        0 10px 30px rgba(35, 55, 42, .12);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.novedad-tarjeta:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 15px 35px rgba(35, 55, 42, .16);
+}
+
+/* Fotografía */
+
+.novedad-imagen-contenedor {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 370px;
+
+    padding: 25px;
+
+    background: #f8f7f1;
+}
+
+.novedad-imagen-contenedor img {
+    display: block;
+
+    width: 100%;
+    height: 320px;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+
+    transition: transform .35s ease;
+}
+
+.novedad-tarjeta:hover
+.novedad-imagen-contenedor img {
+    transform: scale(1.035);
+}
+
+/* Etiqueta sobre fotografía */
+
+.novedad-etiqueta {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+
+    z-index: 2;
+
+    padding: 8px 13px;
+
+    background: var(--verde-musgo);
+    color: white;
+
+    border-radius: 30px;
+
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* Información */
+
+.novedad-informacion {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: clamp(22px, 4vw, 48px);
+
+    gap: 15px;
+}
+
+.novedad-fecha {
+    color: var(--terracota);
+
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.novedad-informacion h2 {
+    margin: 0;
+
+    color: var(--verde-musgo);
+
+    font-family: "Cormorant Garamond", Georgia, serif;
+
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.novedad-informacion p {
+    margin: 0;
+
+    color: var(--texto-secundario);
+
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+/* Botón */
+
+.novedad-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 8px;
+    padding: 13px 22px;
+
+    background: var(--verde-musgo);
+    color: white;
+
+    border: 1px solid var(--verde-musgo);
+    border-radius: 9px;
+
+    font-weight: 700;
+    text-decoration: none;
+
+    transition:
+        background .2s ease,
+        transform .2s ease;
+}
+
+.novedad-boton:hover {
+    background: var(--verde-hover);
+    transform: translateY(-2px);
+}
+
+/* Controles */
+
+.novedades-controles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 22px;
+}
+
+.novedades-controles button {
+    display: grid;
+    place-items: center;
+
+    width: 43px;
+    height: 43px;
+
+    background: var(--verde-musgo);
+    color: white;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 1.35rem;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        transform .2s ease;
+}
+
+.novedades-controles button:hover {
+    background: var(--verde-hover);
+    transform: scale(1.08);
+}
+
+.novedades-controles button:focus-visible,
+.novedad-boton:focus-visible {
+    outline: 3px solid var(--ocre);
+    outline-offset: 4px;
+}
+
+#contador {
+    min-width: 65px;
+    text-align: center;
+
+    color: var(--texto);
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.novedades-pie {
+    margin: 0;
+
+    color: var(--texto-secundario);
+
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.2rem;
+    font-style: italic;
+}
+
+/* Adaptación para tabletas */
+
+@media (max-width: 750px) {
+
+    #novedades_bar {
+        padding: 38px 16px;
+    }
+
+    .novedad-tarjeta {
+        grid-template-columns: 1fr;
+    }
+
+    .novedad-imagen-contenedor {
+        min-height: 270px;
+        padding: 20px;
+    }
+
+    .novedad-imagen-contenedor img {
+        height: 270px;
+    }
+
+    .novedad-informacion {
+        padding: 25px;
+    }
+
+}
+
+/* Adaptación para teléfonos */
+
+@media (max-width: 480px) {
+
+    #novedades_bar {
+        padding: 32px 12px;
+        gap: 20px;
+    }
+
+    .novedades-encabezado h1 {
+        font-size: 2rem;
+    }
+
+    .novedades-encabezado p {
+        font-size: .9rem;
+    }
+
+    .novedad-imagen-contenedor {
+        min-height: 230px;
+        padding: 15px;
+    }
+
+    .novedad-imagen-contenedor img {
+        height: 230px;
+    }
+
+    .novedad-informacion {
+        padding: 22px 18px;
+    }
+
+    .novedad-boton {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+}
+
+/* Movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .novedad-tarjeta,
+    .novedad-imagen-contenedor img,
+    .novedad-boton,
+    .novedades-controles button {
+        transition: none;
+    }
+
+    .novedad-tarjeta:hover,
+    .novedad-boton:hover,
+    .novedades-controles button:hover {
+        transform: none;
+    }
+
+}
+
 
 /* PRODUCTOS */
 
