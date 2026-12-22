@@ -668,6 +668,129 @@ class PedidoItem(db.Model):
 # ============================================================
 # CAJA: VENTAS FISICAS Y DIGITALES
 # ============================================================
+
+def migrar_relacion_detalles_producto():
+
+    conexion = sqlite3.connect(
+        BASE_DATOS,
+        timeout=20
+    )
+
+    try:
+        conexion.execute(
+            "PRAGMA foreign_keys = OFF"
+        )
+
+        conexion.execute(
+            "PRAGMA busy_timeout = 20000"
+        )
+
+        existe = conexion.execute("""
+            SELECT 1
+            FROM sqlite_master
+            WHERE type = 'table'
+              AND name = 'detalles_producto'
+        """).fetchone()
+
+        if not existe:
+            conexion.close()
+            crear_tabla_detalles_producto()
+            return
+
+        columnas = [
+            fila[1]
+            for fila in conexion.execute(
+                "PRAGMA table_info(detalles_producto)"
+            ).fetchall()
+        ]
+
+        campos = [
+            "codigo",
+            "nombre_cientifico",
+            "nombre_comun",
+            "familia",
+            "orden_taxonomico",
+            "tamano",
+            "tipo_conservacion",
+            "descripcion",
+            "distribucion",
+            "habitat",
+            "alimentacion",
+            "observaciones",
+            "fecha_actualizacion"
+        ]
+
+        conexion.execute("BEGIN")
+
+        conexion.execute("""
+            ALTER TABLE detalles_producto
+            RENAME TO detalles_producto_anterior
+        """)
+
+        conexion.execute("""
+            CREATE TABLE detalles_producto (
+                codigo TEXT PRIMARY KEY,
+                nombre_cientifico TEXT,
+                nombre_comun TEXT,
+                familia TEXT,
+                orden_taxonomico TEXT,
+                tamano TEXT,
+                tipo_conservacion TEXT,
+                descripcion TEXT,
+                distribucion TEXT,
+                habitat TEXT,
+                alimentacion TEXT,
+                observaciones TEXT,
+                fecha_actualizacion TEXT,
+
+                FOREIGN KEY (codigo)
+                    REFERENCES productos(codigo)
+                    ON UPDATE CASCADE
+                    ON DELETE CASCADE
+            )
+        """)
+
+        campos_disponibles = [
+            campo for campo in campos
+            if campo in columnas
+        ]
+
+        nombres = ", ".join(campos_disponibles)
+
+        conexion.execute(f"""
+            INSERT INTO detalles_producto ({nombres})
+            SELECT {nombres}
+            FROM detalles_producto_anterior AS anterior
+            WHERE EXISTS (
+                SELECT 1
+                FROM productos
+                WHERE productos.codigo = anterior.codigo
+            )
+        """)
+
+        conexion.execute("""
+            DROP TABLE detalles_producto_anterior
+        """)
+
+        conexion.commit()
+
+        app.logger.info(
+            "Relación de detalles_producto migrada."
+        )
+
+    except Exception:
+
+        conexion.rollback()
+
+        app.logger.exception(
+            "Error migrando detalles_producto."
+        )
+
+        raise
+
+    finally:
+        conexion.close()
+
 def migrar_descuento_pedidos():
     conexion = sqlite3.connect(BASE_DATOS, timeout=20)
     try:
@@ -1054,7 +1177,6 @@ class CodigoAdmin(db.Model):
     intentos = db.Column(db.Integer, nullable=False, default=0)
     usado = db.Column(db.Boolean, nullable=False, default=False)
 
-
 def inicializar_base_datos():
 
     BASE_DATOS.parent.mkdir(
@@ -1228,6 +1350,73 @@ def crear_tabla_productos():
 # ============================================================
 # CREACIÓN DE TABLAS Y MIGRACIÓN BÁSICA
 # ============================================================
+
+def crear_tabla_detalles_producto():
+
+    conexion = sqlite3.connect(
+        BASE_DATOS,
+        timeout=20
+    )
+
+    try:
+        conexion.execute(
+            "PRAGMA foreign_keys = ON"
+        )
+
+        conexion.execute(
+            "PRAGMA busy_timeout = 20000"
+        )
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS detalles_producto (
+
+                codigo TEXT PRIMARY KEY,
+
+                descripcion TEXT,
+                tamano TEXT,
+
+                tipo_conservacion TEXT,
+
+                nombre_cientifico TEXT,
+                nombre_comun TEXT,
+
+                familia TEXT,
+                orden_taxonomico TEXT,
+
+                distribucion TEXT,
+                habitat TEXT,
+                alimentacion TEXT,
+
+                observaciones TEXT,
+
+                fecha_actualizacion TEXT,
+
+                FOREIGN KEY (codigo)
+                    REFERENCES productos(codigo)
+                    ON UPDATE CASCADE
+                    ON DELETE CASCADE
+
+            )
+        """)
+
+        conexion.commit()
+
+        app.logger.info(
+            "Tabla detalles_producto comprobada."
+        )
+
+    except sqlite3.Error:
+
+        conexion.rollback()
+
+        app.logger.exception(
+            "Error creando detalles_producto."
+        )
+
+        raise
+
+    finally:
+        conexion.close()
 
 def crear_tabla_detalles_producto():
     """
@@ -4253,12 +4442,20 @@ def migrar_columnas_pedidos():
 
     finally:
         conexion.close()
+
 inicializar_base_datos()
+
+crear_tabla_productos()
+
+migrar_relacion_detalles_producto()
+
 migrar_columnas_pedidos()
 migrar_usuarios_password()
 migrar_descuento_pedidos()
-crear_tabla_productos()
 migrar_costos_historicos()
+
+with app.app_context():
+    migrar_metodo_pago_pedidos()
 with app.app_context():
     migrar_metodo_pago_pedidos()
 
