@@ -352,430 +352,7 @@ def comprobar_administrador():
                 "ERROR: No se encontró el administrador "
                 "configurado en ADMIN_USER_ID."
             )
-def administrador_requerido(func):
-    """Permite el acceso únicamente al administrador autorizado."""
-
-    @wraps(func)
-    @login_required
-    def decorada(*args, **kwargs):
-
-        usuario_autorizado = (
-            current_user.is_authenticated
-            and current_user.id == ADMIN_USER_ID
-            and current_user.rol == "admin"
-        )
-
-        if not usuario_autorizado:
-            if request.path.startswith("/api/"):
-                return jsonify({
-                    "error": "No tienes permisos para esta operación."
-                }), 403
-
-            abort(403)
-
-        return func(*args, **kwargs)
-
-    return decorada
-     
-
-# ============================================================
-# SISTEMA DE FICHAS TECNICAS CIENTIFICAS DE LINNEO
-# ============================================================
-
-CAMPOS_DETALLE_PRODUCTO = (
-    "nombre_cientifico",
-    "nombre_comun",
-    "familia",
-    "orden_taxonomico",
-    "tamano",
-    "tipo_conservacion",
-    "descripcion",
-    "distribucion",
-    "habitat",
-    "alimentacion",
-    "observaciones",
-)
-
-
-def crear_tabla_detalles_producto():
-
-    conexion = sqlite3.connect(BASE_DATOS, timeout=20)
-
-    try:
-        conexion.execute("PRAGMA busy_timeout = 20000")
-
-        conexion.execute("""
-            CREATE TABLE IF NOT EXISTS detalles_producto (
-
-                codigo TEXT PRIMARY KEY,
-
-                nombre_cientifico TEXT,
-                nombre_comun TEXT,
-
-                familia TEXT,
-                orden_taxonomico TEXT,
-
-                tamano TEXT,
-                tipo_conservacion TEXT,
-
-                descripcion TEXT,
-                distribucion TEXT,
-                habitat TEXT,
-                alimentacion TEXT,
-
-                observaciones TEXT,
-
-                fecha_actualizacion TEXT,
-
-                FOREIGN KEY (codigo)
-                    REFERENCES productos(codigo)
-                    ON UPDATE CASCADE
-                    ON DELETE CASCADE
-
-            )
-        """)
-
-        conexion.commit()
-
-        app.logger.info(
-            "Tabla detalles_producto comprobada."
-        )
-
-    except sqlite3.Error:
-        conexion.rollback()
-        app.logger.exception(
-            "Error creando tabla de fichas técnicas."
-        )
-        raise
-
-    finally:
-        conexion.close()
-
-
-def normalizar_detalle_producto(datos):
-
-    if not isinstance(datos, dict):
-        raise ValueError("Los datos enviados no son válidos.")
-
-    resultado = {}
-
-    for campo in CAMPOS_DETALLE_PRODUCTO:
-
-        valor = datos.get(campo, "")
-
-        if valor is None:
-            valor = ""
-
-        if not isinstance(valor, str):
-            raise ValueError(
-                f"El campo {campo} debe ser texto."
-            )
-
-        valor = valor.strip()
-
-        if len(valor) > 10000:
-            raise ValueError(
-                f"El campo {campo} supera los 10000 caracteres."
-            )
-
-        resultado[campo] = valor or None
-
-    return resultado
-
-
-# ============================================================
-# 1. LISTAR TODOS LOS PRODUCTOS Y SUS FICHAS - ADMIN
-# ============================================================
-
-@app.route(
-    "/api/admin/fichas-tecnicas",
-    methods=["GET"]
-)
-@administrador_requerido
-def listar_fichas_tecnicas():
-
-    conexion = sqlite3.connect(BASE_DATOS, timeout=20)
-    conexion.row_factory = sqlite3.Row
-
-    try:
-
-        resultados = conexion.execute("""
-            SELECT
-                p.codigo,
-                p.nombre,
-                p.categoria,
-
-                d.nombre_cientifico,
-                d.nombre_comun,
-                d.familia,
-                d.orden_taxonomico,
-                d.tamano,
-                d.tipo_conservacion,
-                d.descripcion,
-                d.distribucion,
-                d.habitat,
-                d.alimentacion,
-                d.observaciones,
-                d.fecha_actualizacion,
-
-                CASE
-                    WHEN d.codigo IS NULL THEN 0
-                    ELSE 1
-                END AS existe_detalle
-
-            FROM productos p
-
-            LEFT JOIN detalles_producto d
-                ON p.codigo = d.codigo
-
-            ORDER BY p.nombre COLLATE NOCASE ASC
-
-        """).fetchall()
-
-        return jsonify([
-            dict(fila)
-            for fila in resultados
-        ]), 200
-
-    except sqlite3.Error:
-
-        app.logger.exception(
-            "Error listando fichas técnicas."
-        )
-
-        return jsonify({
-            "error": "No se pudieron consultar las fichas."
-        }), 500
-
-    finally:
-        conexion.close()
-
-
-# ============================================================
-# 2. CONSULTAR, GUARDAR Y ELIMINAR UNA FICHA - ADMIN
-# ============================================================
-
-@app.route(
-    "/api/admin/productos/<string:codigo>/detalles",
-    methods=["GET", "PUT", "DELETE"]
-)
-@administrador_requerido
-def administrar_detalles_producto(codigo):
-
-    codigo = codigo.strip()
-
-    if not codigo or len(codigo) > 80:
-        return jsonify({
-            "error": "Código de producto inválido."
-        }), 400
-
-    conexion = sqlite3.connect(BASE_DATOS, timeout=20)
-    conexion.row_factory = sqlite3.Row
-
-    try:
-
-        producto = conexion.execute("""
-            SELECT codigo, nombre, categoria
-            FROM productos
-            WHERE codigo = ?
-            LIMIT 1
-        """, (codigo,)).fetchone()
-
-        if producto is None:
-            return jsonify({
-                "error": "El producto no existe en el inventario."
-            }), 404
-
-        # CONSULTAR FICHA
-
-        if request.method == "GET":
-
-            detalle = conexion.execute("""
-                SELECT *
-                FROM detalles_producto
-                WHERE codigo = ?
-            """, (codigo,)).fetchone()
-
-            if detalle is None:
-
-                return jsonify({
-                    "codigo": codigo,
-                    "nombre": producto["nombre"],
-                    "existe_detalle": False
-                }), 200
-
-            resultado = dict(detalle)
-            resultado["existe_detalle"] = True
-            resultado["nombre_producto"] = producto["nombre"]
-
-            return jsonify(resultado), 200
-
-        # ELIMINAR FICHA
-
-        if request.method == "DELETE":
-
-            conexion.execute("""
-                DELETE FROM detalles_producto
-                WHERE codigo = ?
-            """, (codigo,))
-
-            conexion.commit()
-
-            return jsonify({
-                "mensaje": "Ficha técnica eliminada.",
-                "codigo": codigo
-            }), 200
-
-        # CREAR O ACTUALIZAR FICHA
-
-        datos = request.get_json(silent=True)
-
-        detalle = normalizar_detalle_producto(datos)
-
-        valores = [
-            detalle[campo]
-            for campo in CAMPOS_DETALLE_PRODUCTO
-        ]
-
-        conexion.execute("""
-            INSERT INTO detalles_producto (
-                codigo,
-                nombre_cientifico,
-                nombre_comun,
-                familia,
-                orden_taxonomico,
-                tamano,
-                tipo_conservacion,
-                descripcion,
-                distribucion,
-                habitat,
-                alimentacion,
-                observaciones,
-                fecha_actualizacion
-            )
-
-            VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-            )
-
-            ON CONFLICT(codigo) DO UPDATE SET
-
-                nombre_cientifico = excluded.nombre_cientifico,
-                nombre_comun = excluded.nombre_comun,
-                familia = excluded.familia,
-                orden_taxonomico = excluded.orden_taxonomico,
-                tamano = excluded.tamano,
-                tipo_conservacion = excluded.tipo_conservacion,
-                descripcion = excluded.descripcion,
-                distribucion = excluded.distribucion,
-                habitat = excluded.habitat,
-                alimentacion = excluded.alimentacion,
-                observaciones = excluded.observaciones,
-                fecha_actualizacion = excluded.fecha_actualizacion
-
-        """, (
-            codigo,
-            *valores,
-            datetime.utcnow().isoformat()
-        ))
-
-        conexion.commit()
-
-        return jsonify({
-            "mensaje": "Ficha técnica guardada correctamente.",
-            "codigo": codigo
-        }), 200
-
-    except ValueError as error:
-
-        conexion.rollback()
-
-        return jsonify({
-            "error": str(error)
-        }), 400
-
-    except sqlite3.Error:
-
-        conexion.rollback()
-
-        app.logger.exception(
-            "Error administrando ficha técnica."
-        )
-
-        return jsonify({
-            "error": "No se pudo procesar la ficha técnica."
-        }), 500
-
-    finally:
-        conexion.close()
-
-
-# ============================================================
-# 3. CONSULTA PUBLICA DE UNA FICHA TECNICA
-# ============================================================
-
-@app.route(
-    "/api/productos/<string:codigo>/detalles",
-    methods=["GET"]
-)
-def obtener_detalles_producto(codigo):
-
-    codigo = codigo.strip()
-
-    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
-    conexion.row_factory = sqlite3.Row
-
-    try:
-
-        resultado = conexion.execute("""
-            SELECT
-                p.codigo,
-                p.nombre,
-                p.categoria,
-
-                d.nombre_cientifico,
-                d.nombre_comun,
-                d.familia,
-                d.orden_taxonomico,
-                d.tamano,
-                d.tipo_conservacion,
-                d.descripcion,
-                d.distribucion,
-                d.habitat,
-                d.alimentacion,
-                d.observaciones,
-                d.fecha_actualizacion
-
-            FROM productos p
-
-            INNER JOIN detalles_producto d
-                ON p.codigo = d.codigo
-
-            WHERE p.codigo = ?
-
-            LIMIT 1
-
-        """, (codigo,)).fetchone()
-
-        if resultado is None:
-
-            return jsonify({
-                "error": "No se encontró la ficha técnica."
-            }), 404
-        return jsonify(dict(resultado)), 200
-
-    except sqlite3.Error:
-
-        app.logger.exception(
-            "Error consultando ficha pública."
-        )
-
-        return jsonify({
-            "error": "No se pudo consultar la ficha técnica."
-        }), 500
-
-    finally:
-        conexion.close()
+            
 
 class LoginLock(db.Model):
     __tablename__ = "login_locks"
@@ -1612,6 +1189,8 @@ def inicializar_base_datos():
     with app.app_context():
         db.create_all()
 
+    crear_tabla_detalles_producto()
+
 # ============================================================
 # FICHAS CIENTIFICAS DE PRODUCTOS
 # ============================================================
@@ -1923,6 +1502,30 @@ def destino_local_seguro(destino):
         and "\\" not in destino
     )
 
+def administrador_requerido(func):
+    """Permite el acceso únicamente al administrador autorizado."""
+
+    @wraps(func)
+    @login_required
+    def decorada(*args, **kwargs):
+
+        usuario_autorizado = (
+            current_user.is_authenticated
+            and current_user.id == ADMIN_USER_ID
+            and current_user.rol == "admin"
+        )
+
+        if not usuario_autorizado:
+            if request.path.startswith("/api/"):
+                return jsonify({
+                    "error": "No tienes permisos para esta operación."
+                }), 403
+
+            abort(403)
+
+        return func(*args, **kwargs)
+
+    return decorada
 
 
 def enviar_codigo_admin(destinatario, codigo):
@@ -3244,6 +2847,406 @@ def crear_cupon_bd(descuento, categoria):
     return cupon
 
 			
+
+# ============================================================
+# SISTEMA DE FICHAS TECNICAS CIENTIFICAS DE LINNEO
+# ============================================================
+
+CAMPOS_DETALLE_PRODUCTO = (
+    "nombre_cientifico",
+    "nombre_comun",
+    "familia",
+    "orden_taxonomico",
+    "tamano",
+    "tipo_conservacion",
+    "descripcion",
+    "distribucion",
+    "habitat",
+    "alimentacion",
+    "observaciones",
+)
+
+
+def crear_tabla_detalles_producto():
+
+    conexion = sqlite3.connect(BASE_DATOS, timeout=20)
+
+    try:
+        conexion.execute("PRAGMA busy_timeout = 20000")
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS detalles_producto (
+
+                codigo TEXT PRIMARY KEY,
+
+                nombre_cientifico TEXT,
+                nombre_comun TEXT,
+
+                familia TEXT,
+                orden_taxonomico TEXT,
+
+                tamano TEXT,
+                tipo_conservacion TEXT,
+
+                descripcion TEXT,
+                distribucion TEXT,
+                habitat TEXT,
+                alimentacion TEXT,
+
+                observaciones TEXT,
+
+                fecha_actualizacion TEXT,
+
+                FOREIGN KEY (codigo)
+                    REFERENCES productos(codigo)
+                    ON UPDATE CASCADE
+                    ON DELETE CASCADE
+
+            )
+        """)
+
+        conexion.commit()
+
+        app.logger.info(
+            "Tabla detalles_producto comprobada."
+        )
+
+    except sqlite3.Error:
+        conexion.rollback()
+        app.logger.exception(
+            "Error creando tabla de fichas técnicas."
+        )
+        raise
+
+    finally:
+        conexion.close()
+
+
+def normalizar_detalle_producto(datos):
+
+    if not isinstance(datos, dict):
+        raise ValueError("Los datos enviados no son válidos.")
+
+    resultado = {}
+
+    for campo in CAMPOS_DETALLE_PRODUCTO:
+
+        valor = datos.get(campo, "")
+
+        if valor is None:
+            valor = ""
+
+        if not isinstance(valor, str):
+            raise ValueError(
+                f"El campo {campo} debe ser texto."
+            )
+
+        valor = valor.strip()
+
+        if len(valor) > 10000:
+            raise ValueError(
+                f"El campo {campo} supera los 10000 caracteres."
+            )
+
+        resultado[campo] = valor or None
+
+    return resultado
+
+
+# ============================================================
+# 1. LISTAR TODOS LOS PRODUCTOS Y SUS FICHAS - ADMIN
+# ============================================================
+
+@app.route(
+    "/api/admin/fichas-tecnicas",
+    methods=["GET"]
+)
+@administrador_requerido
+def listar_fichas_tecnicas():
+
+    conexion = sqlite3.connect(BASE_DATOS, timeout=20)
+    conexion.row_factory = sqlite3.Row
+
+    try:
+
+        resultados = conexion.execute("""
+            SELECT
+                p.codigo,
+                p.nombre,
+                p.categoria,
+
+                d.nombre_cientifico,
+                d.nombre_comun,
+                d.familia,
+                d.orden_taxonomico,
+                d.tamano,
+                d.tipo_conservacion,
+                d.descripcion,
+                d.distribucion,
+                d.habitat,
+                d.alimentacion,
+                d.observaciones,
+                d.fecha_actualizacion,
+
+                CASE
+                    WHEN d.codigo IS NULL THEN 0
+                    ELSE 1
+                END AS existe_detalle
+
+            FROM productos p
+
+            LEFT JOIN detalles_producto d
+                ON p.codigo = d.codigo
+
+            ORDER BY p.nombre COLLATE NOCASE ASC
+
+        """).fetchall()
+
+        return jsonify([
+            dict(fila)
+            for fila in resultados
+        ]), 200
+
+    except sqlite3.Error:
+
+        app.logger.exception(
+            "Error listando fichas técnicas."
+        )
+
+        return jsonify({
+            "error": "No se pudieron consultar las fichas."
+        }), 500
+
+    finally:
+        conexion.close()
+
+
+# ============================================================
+# 2. CONSULTAR, GUARDAR Y ELIMINAR UNA FICHA - ADMIN
+# ============================================================
+
+@app.route(
+    "/api/admin/productos/<string:codigo>/detalles",
+    methods=["GET", "PUT", "DELETE"]
+)
+@administrador_requerido
+def administrar_detalles_producto(codigo):
+
+    codigo = codigo.strip()
+
+    if not codigo or len(codigo) > 80:
+        return jsonify({
+            "error": "Código de producto inválido."
+        }), 400
+
+    conexion = sqlite3.connect(BASE_DATOS, timeout=20)
+    conexion.row_factory = sqlite3.Row
+
+    try:
+
+        producto = conexion.execute("""
+            SELECT codigo, nombre, categoria
+            FROM productos
+            WHERE codigo = ?
+            LIMIT 1
+        """, (codigo,)).fetchone()
+
+        if producto is None:
+            return jsonify({
+                "error": "El producto no existe en el inventario."
+            }), 404
+
+        # CONSULTAR FICHA
+
+        if request.method == "GET":
+
+            detalle = conexion.execute("""
+                SELECT *
+                FROM detalles_producto
+                WHERE codigo = ?
+            """, (codigo,)).fetchone()
+
+            if detalle is None:
+
+                return jsonify({
+                    "codigo": codigo,
+                    "nombre": producto["nombre"],
+                    "existe_detalle": False
+                }), 200
+
+            resultado = dict(detalle)
+            resultado["existe_detalle"] = True
+            resultado["nombre_producto"] = producto["nombre"]
+
+            return jsonify(resultado), 200
+
+        # ELIMINAR FICHA
+
+        if request.method == "DELETE":
+
+            conexion.execute("""
+                DELETE FROM detalles_producto
+                WHERE codigo = ?
+            """, (codigo,))
+
+            conexion.commit()
+
+            return jsonify({
+                "mensaje": "Ficha técnica eliminada.",
+                "codigo": codigo
+            }), 200
+
+        # CREAR O ACTUALIZAR FICHA
+
+        datos = request.get_json(silent=True)
+
+        detalle = normalizar_detalle_producto(datos)
+
+        valores = [
+            detalle[campo]
+            for campo in CAMPOS_DETALLE_PRODUCTO
+        ]
+
+        conexion.execute("""
+            INSERT INTO detalles_producto (
+                codigo,
+                nombre_cientifico,
+                nombre_comun,
+                familia,
+                orden_taxonomico,
+                tamano,
+                tipo_conservacion,
+                descripcion,
+                distribucion,
+                habitat,
+                alimentacion,
+                observaciones,
+                fecha_actualizacion
+            )
+
+            VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+
+            ON CONFLICT(codigo) DO UPDATE SET
+
+                nombre_cientifico = excluded.nombre_cientifico,
+                nombre_comun = excluded.nombre_comun,
+                familia = excluded.familia,
+                orden_taxonomico = excluded.orden_taxonomico,
+                tamano = excluded.tamano,
+                tipo_conservacion = excluded.tipo_conservacion,
+                descripcion = excluded.descripcion,
+                distribucion = excluded.distribucion,
+                habitat = excluded.habitat,
+                alimentacion = excluded.alimentacion,
+                observaciones = excluded.observaciones,
+                fecha_actualizacion = excluded.fecha_actualizacion
+
+        """, (
+            codigo,
+            *valores,
+            datetime.utcnow().isoformat()
+        ))
+
+        conexion.commit()
+
+        return jsonify({
+            "mensaje": "Ficha técnica guardada correctamente.",
+            "codigo": codigo
+        }), 200
+
+    except ValueError as error:
+
+        conexion.rollback()
+
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    except sqlite3.Error:
+
+        conexion.rollback()
+
+        app.logger.exception(
+            "Error administrando ficha técnica."
+        )
+
+        return jsonify({
+            "error": "No se pudo procesar la ficha técnica."
+        }), 500
+
+    finally:
+        conexion.close()
+
+
+# ============================================================
+# 3. CONSULTA PUBLICA DE UNA FICHA TECNICA
+# ============================================================
+
+@app.route(
+    "/api/productos/<string:codigo>/detalles",
+    methods=["GET"]
+)
+def obtener_detalles_producto(codigo):
+
+    codigo = codigo.strip()
+
+    conexion = sqlite3.connect(BASE_DATOS, timeout=10)
+    conexion.row_factory = sqlite3.Row
+
+    try:
+
+        resultado = conexion.execute("""
+            SELECT
+                p.codigo,
+                p.nombre,
+                p.categoria,
+
+                d.nombre_cientifico,
+                d.nombre_comun,
+                d.familia,
+                d.orden_taxonomico,
+                d.tamano,
+                d.tipo_conservacion,
+                d.descripcion,
+                d.distribucion,
+                d.habitat,
+                d.alimentacion,
+                d.observaciones,
+                d.fecha_actualizacion
+
+            FROM productos p
+
+            INNER JOIN detalles_producto d
+                ON p.codigo = d.codigo
+
+            WHERE p.codigo = ?
+
+            LIMIT 1
+
+        """, (codigo,)).fetchone()
+
+        if resultado is None:
+
+            return jsonify({
+                "error": "No se encontró la ficha técnica."
+            }), 404
+
+        return jsonify(dict(resultado)), 200
+
+    except sqlite3.Error:
+
+        app.logger.exception(
+            "Error consultando ficha pública."
+        )
+
+        return jsonify({
+            "error": "No se pudo consultar la ficha técnica."
+        }), 500
+
+    finally:
+        conexion.close()
 
 
 def generar_qr_cupon(codigo):
@@ -4842,24 +4845,19 @@ def migrar_columnas_pedidos():
     finally:
         conexion.close()
 
-# ============================================================
-# INICIALIZACIÓN DE LA BASE DE DATOS
-# ============================================================
-
 inicializar_base_datos()
 
-# Primero debe existir el inventario.
 crear_tabla_productos()
 
-# Después se crea o migra la relación de fichas.
 migrar_relacion_detalles_producto()
 
-# Migraciones restantes.
 migrar_columnas_pedidos()
 migrar_usuarios_password()
 migrar_descuento_pedidos()
 migrar_costos_historicos()
 
+with app.app_context():
+    migrar_metodo_pago_pedidos()
 with app.app_context():
     migrar_metodo_pago_pedidos()
 
