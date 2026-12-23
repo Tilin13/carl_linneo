@@ -3830,20 +3830,68 @@ def imagenes(nombre_archivo):
 
 
 def obtener_producto(nombre):
-    """Obtiene un producto por su nombre exacto."""
+    """
+    Obtiene los datos comerciales y la ficha científica
+    del producto mediante una consulta conjunta.
+    """
+
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
     conexion.row_factory = sqlite3.Row
 
     try:
-        fila = conexion.execute(
-            "SELECT * FROM productos WHERE nombre = ? LIMIT 1",
-            (nombre,),
-        ).fetchone()
+        fila = conexion.execute("""
+            SELECT
+                p.codigo,
+                p.nombre,
+                p.categoria,
+                p.precio_compra,
+                p.precio_manofactura,
+                p.precio_venta,
+                p.stock,
+
+                d.nombre_cientifico,
+                d.nombre_comun,
+                d.familia,
+                d.orden_taxonomico,
+                d.tamano,
+                d.tipo_conservacion,
+                d.descripcion AS descripcion_ficha,
+                d.distribucion,
+                d.habitat,
+                d.alimentacion,
+                d.observaciones,
+                d.fecha_actualizacion
+
+            FROM productos p
+
+            LEFT JOIN detalles_producto d
+                ON p.codigo = d.codigo
+
+            WHERE p.nombre = ?
+
+            LIMIT 1
+
+        """, (nombre,)).fetchone()
 
         return dict(fila) if fila is not None else None
 
     finally:
         conexion.close()
+
+
+@app.route("/producto/<path:nombre>")
+def producto(nombre):
+
+    producto_encontrado = obtener_producto(nombre)
+
+    if producto_encontrado is None:
+        return render_template("404.html"), 404
+
+    return render_template(
+        "producto.html",
+        producto=producto_encontrado,
+    )
+
 
 
 @app.route("/producto/<path:nombre>")
