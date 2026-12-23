@@ -1071,28 +1071,7 @@ function abrirChat() {
     barraMensajes?.focus();
 
 }
-const respuesta = await fetch(
-    `/api/admin/productos/${encodeURIComponent(codigo)}/detalles`,
-    {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": document.querySelector(
-                'meta[name="csrf-token"]'
-            ).content
-        },
-        body: JSON.stringify(datos)
-    }
-);
 
-const resultado = await respuesta.json();
-
-if (!respuesta.ok) {
-    throw new Error(
-        resultado.error || "No se pudo guardar la ficha."
-    );
-}
 
 // =====================================================
 // CERRAR CHAT
