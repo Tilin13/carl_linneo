@@ -1243,50 +1243,6 @@ def normalizar_detalle_producto(datos):
 # ============================================================
 # CONSULTA PUBLICA DE INFORMACION CIENTIFICA
 # ============================================================
-
-@app.route(
-    "/api/productos/<string:codigo>/detalles",
-    methods=["GET"]
-)
-def obtener_detalles_producto(codigo):
-
-    conexion = sqlite3.connect(
-        BASE_DATOS,
-        timeout=10
-    )
-
-    conexion.row_factory = sqlite3.Row
-
-    try:
-
-        detalle = conexion.execute("""
-            SELECT *
-            FROM detalles_producto
-            WHERE codigo = ?
-        """, (codigo,)).fetchone()
-
-        if detalle is None:
-            return jsonify({
-                "error": "Este producto no tiene ficha científica."
-            }), 404
-
-        return jsonify(dict(detalle)), 200
-
-    except sqlite3.Error:
-
-        app.logger.exception(
-            "Error consultando ficha científica."
-        )
-
-        return jsonify({
-            "error": "No se pudo consultar la información científica."
-        }), 500
-
-    finally:
-        conexion.close()
-
-
-
 def comprobar_tablas():
     conexion = sqlite3.connect(BASE_DATOS, timeout=10)
 
