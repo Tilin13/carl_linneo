@@ -4804,15 +4804,11 @@ def obtener_detalles_producto(codigo):
     finally:
         conexion.close()
 
-
-# ============================================================
-# HERRAMIENTAS IA
-# ============================================================
-
 def herramienta_ia_buscarproductos(texto):
     return buscar_productos(str(texto or "").strip()[:200])
 
-
+def hola():
+	pass 
 # ============================================================
 # EJECUCIÓN
 # ============================================================
