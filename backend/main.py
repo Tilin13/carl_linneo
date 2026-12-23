@@ -3894,19 +3894,6 @@ def producto(nombre):
 
 
 
-@app.route("/producto/<path:nombre>")
-def producto(nombre):
-    producto_encontrado = obtener_producto(nombre)
-
-    if producto_encontrado is None:
-        return render_template("404.html"), 404
-
-    return render_template(
-        "producto.html",
-        producto=producto_encontrado,
-    )
-
-
 # ============================================================
 # REGISTRO, LOGIN, LOGOUT Y USUARIOS
 # ============================================================
