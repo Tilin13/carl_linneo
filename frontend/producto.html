@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -6,71 +6,161 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#344b35">
-    <meta name="description" content="{{ producto.nombre }} | Descubre este producto en Linneo.">
-
     <title>{{ producto.nombre }} | Linneo</title>
 
-    <link rel="stylesheet" href="/css/variables.css">
-    <link rel="icon" type="image/png" href="/linneo_isotipo.png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f2;
+            color: #26352c;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .contenedor {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px #0000000d;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-top: 35px;
+        }
+
+        .cientifico {
+            font-style: italic;
+            color: #607866;
+        }
+
+        .campo {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .campo strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .precio {
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        .disponibilidad {
+            margin-top: 10px;
+            color: #47734d;
+        }
+
+        .sin-datos {
+            color: #888;
+            font-style: italic;
+        }
+    </style>
 </head>
+
 <body>
 
-    <main id="contenido_principal">
+<div class="contenedor">
 
-        <section id="producto">
+    <p>COLECCIÓN LINNEO</p>
 
-            <!-- IMAGEN -->
-            <div id="imagen_zona">
-                <img
-                    src="{{ url_for(
-                        'imagenes',
-                        nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
-                    ) }}"
-                    alt="Imagen de {{ producto.nombre }}"
-                >
+    <h1>{{ producto.nombre }}</h1>
+
+    {% if producto.nombre_cientifico %}
+        <p class="cientifico">
+            {{ producto.nombre_cientifico }}
+        </p>
+    {% endif %}
+
+    {% if producto.categoria %}
+        <p>{{ producto.categoria }}</p>
+    {% endif %}
+
+    <p>
+        {{ producto.descripcion_ficha or
+        producto.descripcion or
+        'Este producto forma parte de nuestra colección Linneo.' }}
+    </p>
+
+    <div class="precio">
+        ${{ "%.2f"|format(producto.precio_venta|float) }}
+    </div>
+
+    <div class="disponibilidad">
+        {% if producto.stock|int > 0 %}
+            Disponible · Stock: {{ producto.stock }}
+        {% else %}
+            Sin existencias
+        {% endif %}
+    </div>
+
+
+    <h2>Ficha científica</h2>
+
+    {% set campos = [
+        ('Nombre científico', producto.nombre_cientifico),
+        ('Nombre común', producto.nombre_comun),
+        ('Familia', producto.familia),
+        ('Orden taxonómico', producto.orden_taxonomico),
+        ('Tamaño', producto.tamano),
+        ('Tipo de conservación', producto.tipo_conservacion),
+        ('Distribución geográfica', producto.distribucion),
+        ('Hábitat', producto.habitat),
+        ('Alimentación', producto.alimentacion),
+        ('Observaciones', producto.observaciones)
+    ] %}
+
+    {% for etiqueta, valor in campos %}
+
+        {% if valor %}
+
+            <div class="campo">
+                <strong>{{ etiqueta }}</strong>
+                {{ valor }}
             </div>
 
-            <!-- INFORMACIÓN -->
-            <div id="informacio_producto">
+        {% endif %}
 
-                <span class="producto-etiqueta">
-                    COLECCIÓN LINNEO
-                </span>
+    {% endfor %}
 
-                <h1>{{ producto.nombre }}</h1>
 
-                {% if producto.categoria %}
-                    <h2>{{ producto.categoria }}</h2>
-                {% endif %}
+    {% if not producto.nombre_cientifico
+       and not producto.nombre_comun
+       and not producto.familia
+       and not producto.orden_taxonomico
+       and not producto.tamano
+       and not producto.tipo_conservacion
+       and not producto.distribucion
+       and not producto.habitat
+       and not producto.alimentacion
+       and not producto.observaciones %}
 
-                <p>
-                    {{ producto.descripcion or
-                    'Este producto forma parte de nuestra colección Linneo.' }}
-                </p>
+        <p class="sin-datos">
+            La ficha científica de este producto
+            todavía no está disponible.
+        </p>
 
-                <!-- PRECIO -->
-                <h1 class="producto_precio">
-                    ${{ "%.2f"|format(producto.precio_venta|float) }}
-                </h1>
+    {% endif %}
 
-                <!-- STOCK -->
-                {% if producto.stock|int > 0 %}
-                    <p>Stock: {{ producto.stock }}</p>
-                    <span class="disponible">Disponible</span>
-                {% else %}
-                    <p>Sin existencias</p>
-                    <span class="no_disponible">Agotado</span>
-                {% endif %}
+    {% if producto.fecha_actualizacion %}
+        <p class="sin-datos">
+            Última actualización:
+            {{ producto.fecha_actualizacion }}
+        </p>
+    {% endif %}
 
-            </div>
-
-        </section>
-
-    </main>
+</div>
 
 </body>
-
 </html>
-```
