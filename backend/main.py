@@ -352,7 +352,7 @@ def comprobar_administrador():
                 "ERROR: No se encontró el administrador "
                 "configurado en ADMIN_USER_ID."
             )
-       def administrador_requerido(func):
+def administrador_requerido(func):
     """Permite el acceso únicamente al administrador autorizado."""
 
     @wraps(func)
