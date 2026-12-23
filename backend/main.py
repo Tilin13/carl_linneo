@@ -352,7 +352,31 @@ def comprobar_administrador():
                 "ERROR: No se encontró el administrador "
                 "configurado en ADMIN_USER_ID."
             )
-            
+       def administrador_requerido(func):
+    """Permite el acceso únicamente al administrador autorizado."""
+
+    @wraps(func)
+    @login_required
+    def decorada(*args, **kwargs):
+
+        usuario_autorizado = (
+            current_user.is_authenticated
+            and current_user.id == ADMIN_USER_ID
+            and current_user.rol == "admin"
+        )
+
+        if not usuario_autorizado:
+            if request.path.startswith("/api/"):
+                return jsonify({
+                    "error": "No tienes permisos para esta operación."
+                }), 403
+
+            abort(403)
+
+        return func(*args, **kwargs)
+
+    return decorada
+     
 
 # ============================================================
 # SISTEMA DE FICHAS TECNICAS CIENTIFICAS DE LINNEO
@@ -1899,30 +1923,6 @@ def destino_local_seguro(destino):
         and "\\" not in destino
     )
 
-def administrador_requerido(func):
-    """Permite el acceso únicamente al administrador autorizado."""
-
-    @wraps(func)
-    @login_required
-    def decorada(*args, **kwargs):
-
-        usuario_autorizado = (
-            current_user.is_authenticated
-            and current_user.id == ADMIN_USER_ID
-            and current_user.rol == "admin"
-        )
-
-        if not usuario_autorizado:
-            if request.path.startswith("/api/"):
-                return jsonify({
-                    "error": "No tienes permisos para esta operación."
-                }), 403
-
-            abort(403)
-
-        return func(*args, **kwargs)
-
-    return decorada
 
 
 def enviar_codigo_admin(destinatario, codigo):
