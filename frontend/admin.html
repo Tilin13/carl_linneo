@@ -46,7 +46,7 @@
 
         <nav class="admin-navegacion" aria-label="Navegación administrativa">
 
-            <a href="#inventario_section">Inventario</a>
+            <a href="#seccion_inventario">Inventario</a>
             <a href="#modificar_inv">Productos</a>
             <a href="#form_stock">Existencias</a>
             <a href="#clientes_section">Usuarios</a>
@@ -695,186 +695,9 @@
 
                 </select>
 
-<div class="admin-subseccion">
-
-    <h3>Administrar detalles del producto</h3>
-
-    <form id="form_detalles_producto"
-          class="admin-formulario">
-
-        <div class="admin-campo">
-
-            <label for="detalle_codigo">
-                Código del producto
-            </label>
-
-            <input
-                type="text"
-                id="detalle_codigo"
-                maxlength="80"
-                required
-                placeholder="Ej. hm60"
-            >
-
-        </div>
-
-        <div class="admin-campo">
-
-            <label for="detalle_categoria">
-                Categoría del inventario
-            </label>
-
-            <input
-                type="text"
-                id="detalle_categoria"
-                readonly
-            >
-
-        </div>
-
-        <div class="admin-campo">
-
-            <label for="detalle_tamano">
-                Tamaño
-            </label>
-
-            <input
-                type="text"
-                id="detalle_tamano"
-                maxlength="200"
-                placeholder="Ej. 8 cm"
-            >
-
-        </div>
-
-        <div class="admin-campo admin-formulario-completo">
-
-            <label for="detalle_descripcion">
-                Descripción del producto
-            </label>
-
-            <textarea
-                id="detalle_descripcion"
-                rows="5"
-                maxlength="10000"
-                placeholder="Describe las características del producto..."
-            ></textarea>
-
-        </div>
-
-        <div class="admin-campo">
-
-            <label for="detalle_nombre_cientifico">
-                Nombre científico
-            </label>
-
-            <input
-                type="text"
-                id="detalle_nombre_cientifico"
-                maxlength="200"
-            >
-
-        </div>
-
-        <div class="admin-campo">
-
-            <label for="detalle_nombre_comun">
-                Nombre común
-            </label>
-
-            <input
-                type="text"
-                id="detalle_nombre_comun"
-                maxlength="200"
-            >
-
-        </div>
-
-        <div class="admin-campo">
-
-            <label for="detalle_familia">
-                Familia
-            </label>
-
-            <input
-                type="text"
-                id="detalle_familia"
-                maxlength="200"
-            >
-
-        </div>
-
-        <div class="admin-campo">
-
-            <label for="detalle_conservacion">
-                Tipo de conservación
-            </label>
-
-            <input
-                type="text"
-                id="detalle_conservacion"
-                maxlength="200"
-            >
-
-        </div>
-
-        <div class="admin-campo admin-formulario-completo">
-
-            <label for="detalle_observaciones">
-                Observaciones
-            </label>
-
-            <textarea
-                id="detalle_observaciones"
-                rows="4"
-                maxlength="10000"
-            ></textarea>
-
-        </div>
-
-        <div class="admin-acciones admin-formulario-completo">
-
-            <button
-                type="submit"
-                class="admin-boton admin-boton-principal"
-            >
-                Guardar detalles
-            </button>
-
-            <button
-                type="button"
-                id="cancelar_detalle"
-                class="admin-boton admin-boton-secundario"
-            >
-                Limpiar formulario
-            </button>
-
-        </div>
-
-    </form>
-
-    <p id="mensaje_detalles" role="status"></p>
-
-</div>
-
-
-<!-- LISTADO DE PRODUCTOS -->
-
-<div class="admin-subseccion">
-
-    <h3>Productos registrados</h3>
-
-    <div id="lista_fichas"
-         class="admin-lista">
-
-        Cargando productos...
-
-    </div>
-
-</div>
             </div>
-            
-<!-- FORMULARIO DE DETALLES DE PRODUCTOS -->
+
+
 
 
 
@@ -977,6 +800,176 @@
 
         </div>
 
+        <div class="admin-subseccion">
+
+    <h3>Administrar detalles del producto</h3>
+
+    <form id="form_detalles_producto"
+          class="admin-formulario">
+
+        <div class="admin-campo">
+
+            <label for="detalle_codigo">
+                Código del producto
+            </label>
+
+            <input
+                type="text"
+                id="detalle_codigo"
+                name="codigo"
+                maxlength="80"
+                required
+                placeholder="Ej. hm60"
+            >
+
+        </div>
+
+        <div class="admin-campo">
+
+            <label for="detalle_categoria">
+                Categoría del inventario
+            </label>
+
+            <input
+                type="text"
+                id="detalle_categoria"
+                name="categoria"
+                readonly
+            >
+
+        </div>
+
+        <div class="admin-campo">
+
+            <label for="detalle_tamano">
+                Tamaño
+            </label>
+
+            <input
+                type="text"
+                id="detalle_tamano"
+                name="tamano"
+                maxlength="200"
+                placeholder="Ej. 8 cm"
+            >
+
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+
+            <label for="detalle_descripcion">
+                Descripción del producto
+            </label>
+
+            <textarea
+                id="detalle_descripcion"
+                name="descripcion"
+                rows="5"
+                maxlength="10000"
+                placeholder="Describe las características del producto..."
+            ></textarea>
+
+        </div>
+
+        <div class="admin-campo">
+
+            <label for="detalle_nombre_cientifico">
+                Nombre científico
+            </label>
+
+            <input
+                type="text"
+                id="detalle_nombre_cientifico"
+                name="nombre_cientifico"
+                maxlength="200"
+            >
+
+        </div>
+
+        <div class="admin-campo">
+
+            <label for="detalle_nombre_comun">
+                Nombre común
+            </label>
+
+            <input
+                type="text"
+                id="detalle_nombre_comun"
+                name="nombre_comun"
+                maxlength="200"
+            >
+
+        </div>
+
+        <div class="admin-campo">
+
+            <label for="detalle_familia">
+                Familia
+            </label>
+
+            <input
+                type="text"
+                id="detalle_familia"
+                name="familia"
+                maxlength="200"
+            >
+
+        </div>
+
+        <div class="admin-campo">
+
+            <label for="detalle_conservacion">
+                Tipo de conservación
+            </label>
+
+            <input
+                type="text"
+                id="detalle_conservacion"
+                name="tipo_conservacion"
+                maxlength="200"
+            >
+
+        </div>
+
+        <div class="admin-campo admin-formulario-completo">
+
+            <label for="detalle_observaciones">
+                Observaciones
+            </label>
+
+            <textarea
+                id="detalle_observaciones"
+                name="observaciones"
+                rows="4"
+                maxlength="10000"
+            ></textarea>
+
+        </div>
+
+        <div class="admin-acciones admin-formulario-completo">
+
+            <button
+                type="submit"
+                class="admin-boton admin-boton-principal"
+            >
+                Guardar detalles
+            </button>
+
+            <button
+                type="button"
+                id="cancelar_detalle"
+                class="admin-boton admin-boton-secundario"
+            >
+                Limpiar formulario
+            </button>
+
+        </div>
+
+    </form>
+
+    <p id="mensaje_detalles" role="status"></p>
+
+</div>
 
         <div
             id="lista_fichas"
