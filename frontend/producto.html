@@ -18,12 +18,27 @@
         }
 
         .contenedor {
-            max-width: 900px;
+            max-width: 1100px;
             margin: auto;
             background: white;
             padding: 35px;
             border-radius: 15px;
             box-shadow: 0 4px 20px #0000000d;
+        }
+
+        /* DISTRIBUCIÓN PRINCIPAL */
+
+        .producto-contenido {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 35px;
+            align-items: start;
+        }
+
+        /* INFORMACIÓN */
+
+        .producto-info {
+            min-width: 0;
         }
 
         h1 {
@@ -66,6 +81,51 @@
             color: #888;
             font-style: italic;
         }
+
+        /* IMAGEN DEL PRODUCTO */
+
+        .producto-imagen {
+            width: 100%;
+            height: 380px;
+            background: #f7f7f2;
+            border-radius: 12px;
+            overflow: hidden;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            position: sticky;
+            top: 25px;
+        }
+
+        .producto-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* DISEÑO PARA MÓVILES */
+
+        @media (max-width: 750px) {
+
+            .contenedor {
+                padding: 20px;
+            }
+
+            .producto-contenido {
+                grid-template-columns: 1fr;
+            }
+
+            .producto-imagen {
+                grid-row: 1;
+                height: 300px;
+                position: static;
+            }
+
+        }
+
     </style>
 </head>
 
@@ -75,90 +135,112 @@
 
     <p>COLECCIÓN LINNEO</p>
 
-    <h1>{{ producto.nombre }}</h1>
+    <div class="producto-contenido">
 
-    {% if producto.nombre_cientifico %}
-        <p class="cientifico">
-            {{ producto.nombre_cientifico }}
-        </p>
-    {% endif %}
+        <!-- INFORMACIÓN DEL PRODUCTO -->
 
-    {% if producto.categoria %}
-        <p>{{ producto.categoria }}</p>
-    {% endif %}
+        <div class="producto-info">
 
-    <p>
-        {{ producto.descripcion_ficha or
-        producto.descripcion or
-        'Este producto forma parte de nuestra colección Linneo.' }}
-    </p>
+            <h1>{{ producto.nombre }}</h1>
 
-    <div class="precio">
-        ${{ "%.2f"|format(producto.precio_venta|float) }}
-    </div>
+            {% if producto.nombre_cientifico %}
+                <p class="cientifico">
+                    {{ producto.nombre_cientifico }}
+                </p>
+            {% endif %}
 
-    <div class="disponibilidad">
-        {% if producto.stock|int > 0 %}
-            Disponible · Stock: {{ producto.stock }}
-        {% else %}
-            Sin existencias
-        {% endif %}
-    </div>
+            {% if producto.categoria %}
+                <p>{{ producto.categoria }}</p>
+            {% endif %}
 
+            <p>
+                {{ producto.descripcion_ficha or
+                producto.descripcion or
+                'Este producto forma parte de nuestra colección Linneo.' }}
+            </p>
 
-    <h2>Ficha científica</h2>
-
-    {% set campos = [
-        ('Nombre científico', producto.nombre_cientifico),
-        ('Nombre común', producto.nombre_comun),
-        ('Familia', producto.familia),
-        ('Orden taxonómico', producto.orden_taxonomico),
-        ('Tamaño', producto.tamano),
-        ('Tipo de conservación', producto.tipo_conservacion),
-        ('Distribución geográfica', producto.distribucion),
-        ('Hábitat', producto.habitat),
-        ('Alimentación', producto.alimentacion),
-        ('Observaciones', producto.observaciones)
-    ] %}
-
-    {% for etiqueta, valor in campos %}
-
-        {% if valor %}
-
-            <div class="campo">
-                <strong>{{ etiqueta }}</strong>
-                {{ valor }}
+            <div class="precio">
+                ${{ "%.2f"|format(producto.precio_venta|float) }}
             </div>
 
-        {% endif %}
+            <div class="disponibilidad">
+                {% if producto.stock|int > 0 %}
+                    Disponible · Stock: {{ producto.stock }}
+                {% else %}
+                    Sin existencias
+                {% endif %}
+            </div>
 
-    {% endfor %}
+            <h2>Ficha científica</h2>
 
+            {% set campos = [
+                ('Nombre científico', producto.nombre_cientifico),
+                ('Nombre común', producto.nombre_comun),
+                ('Familia', producto.familia),
+                ('Orden taxonómico', producto.orden_taxonomico),
+                ('Tamaño', producto.tamano),
+                ('Tipo de conservación', producto.tipo_conservacion),
+                ('Distribución geográfica', producto.distribucion),
+                ('Hábitat', producto.habitat),
+                ('Alimentación', producto.alimentacion),
+                ('Observaciones', producto.observaciones)
+            ] %}
 
-    {% if not producto.nombre_cientifico
-       and not producto.nombre_comun
-       and not producto.familia
-       and not producto.orden_taxonomico
-       and not producto.tamano
-       and not producto.tipo_conservacion
-       and not producto.distribucion
-       and not producto.habitat
-       and not producto.alimentacion
-       and not producto.observaciones %}
+            {% for etiqueta, valor in campos %}
 
-        <p class="sin-datos">
-            La ficha científica de este producto
-            todavía no está disponible.
-        </p>
+                {% if valor %}
 
-    {% endif %}
+                    <div class="campo">
+                        <strong>{{ etiqueta }}</strong>
+                        {{ valor }}
+                    </div>
 
-    {% if producto.fecha_actualizacion %}
-        <p class="sin-datos">
-            Última actualización:
-            {{ producto.fecha_actualizacion }}
-        </p>
-    {% endif %}
+                {% endif %}
+
+            {% endfor %}
+
+            {% if not producto.nombre_cientifico
+               and not producto.nombre_comun
+               and not producto.familia
+               and not producto.orden_taxonomico
+               and not producto.tamano
+               and not producto.tipo_conservacion
+               and not producto.distribucion
+               and not producto.habitat
+               and not producto.alimentacion
+               and not producto.observaciones %}
+
+                <p class="sin-datos">
+                    La ficha científica de este producto
+                    todavía no está disponible.
+                </p>
+
+            {% endif %}
+
+            {% if producto.fecha_actualizacion %}
+                <p class="sin-datos">
+                    Última actualización:
+                    {{ producto.fecha_actualizacion }}
+                </p>
+            {% endif %}
+
+        </div>
+
+        <!-- IMAGEN DEL PRODUCTO -->
+
+        <div class="producto-imagen">
+
+            <img
+                src="{{ url_for(
+                    'imagenes',
+                    nombre_archivo=producto.nombre.replace(' ', '_') + '.jpg'
+                ) }}"
+                alt="{{ producto.nombre }}"
+            >
+
+        </div>
+
+    </div>
 
 </div>
 

@@ -4036,5 +4036,36 @@ if (botonFiltros && menuFiltros && catalogo) {
     });
 
 }
+// =====================================================
+// PREGUNTAS FRECUENTES: ACORDEÓN ACCESIBLE
+// =====================================================
+
+const preguntasFrecuentes = document.querySelectorAll(".faq-pregunta");
+
+preguntasFrecuentes.forEach((boton) => {
+    boton.addEventListener("click", () => {
+        const respuestaId = boton.getAttribute("aria-controls");
+        const respuesta = document.getElementById(respuestaId);
+        const estabaAbierta = boton.getAttribute("aria-expanded") === "true";
+
+        // Cerrar todas las respuestas.
+        preguntasFrecuentes.forEach((otraPregunta) => {
+            const otroId = otraPregunta.getAttribute("aria-controls");
+            const otraRespuesta = document.getElementById(otroId);
+
+            otraPregunta.setAttribute("aria-expanded", "false");
+
+            if (otraRespuesta) {
+                otraRespuesta.hidden = true;
+            }
+        });
+
+        // Abrir la respuesta seleccionada, si estaba cerrada.
+        if (!estabaAbierta && respuesta) {
+            boton.setAttribute("aria-expanded", "true");
+            respuesta.hidden = false;
+        }
+    });
+});
 
 });

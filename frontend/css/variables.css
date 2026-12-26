@@ -5333,6 +5333,298 @@ a {
 
 
 /* PRODUCTOS */
+/* =========================================================
+   LINNEO — NUEVAS SECCIONES DE PORTADA
+   Beneficios, preguntas frecuentes, curiosidades y reseñas
+========================================================= */
+
+.seccion-encabezado {
+    width: min(760px, 92%);
+    margin: 0 auto 2.25rem;
+    text-align: center;
+}
+
+.seccion-encabezado .seccion-eyebrow {
+    display: inline-block;
+    margin-bottom: .55rem;
+    color: var(--terracota);
+    font: 700 .76rem/1.3 Arial, sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.seccion-encabezado h2 {
+    margin: 0 0 .7rem;
+    color: var(--texto);
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    line-height: 1.15;
+}
+
+.seccion-encabezado p {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+
+.linneo-beneficios,
+.preguntas-frecuentes,
+.contenido-destacado,
+.curiosidades,
+.resenas-seccion {
+    width: min(1160px, 92%);
+    margin: clamp(3.5rem, 7vw, 6rem) auto;
+}
+
+.beneficios-grid,
+.curiosidades-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+
+.beneficio-card,
+.curiosidad-card {
+    min-width: 0;
+    padding: 1.6rem 1.35rem;
+    background: var(--tarjeta);
+    border: 1px solid rgba(184, 176, 157, .75);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(35, 55, 42, .06);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.beneficio-card:hover,
+.curiosidad-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(35, 55, 42, .11);
+}
+
+.beneficio-icono,
+.curiosidad-card > span {
+    display: inline-grid;
+    width: 48px;
+    height: 48px;
+    margin-bottom: .9rem;
+    place-items: center;
+    background: var(--beige);
+    border-radius: 14px;
+    font-size: 1.55rem;
+}
+
+.beneficio-card h3,
+.curiosidad-card h3 {
+    margin: 0 0 .6rem;
+    color: var(--texto);
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+
+.beneficio-card p,
+.curiosidad-card p {
+    margin: 0;
+    color: var(--texto-secundario);
+    line-height: 1.65;
+}
+
+/* Preguntas frecuentes */
+
+.preguntas-frecuentes {
+    max-width: 900px;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: rgba(249, 247, 238, .72);
+    border: 1px solid var(--borde);
+    border-radius: 24px;
+}
+
+.faq-lista {
+    display: grid;
+    gap: .75rem;
+}
+
+.faq-item {
+    overflow: hidden;
+    background: var(--tarjeta);
+    border: 1px solid rgba(184, 176, 157, .8);
+    border-radius: 13px;
+}
+
+.faq-item h3 {
+    margin: 0;
+}
+
+.faq-pregunta {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: .85rem;
+    width: 100%;
+    min-height: 66px;
+    padding: 1rem 1.15rem;
+    border: 0;
+    background: transparent;
+    color: var(--texto);
+    text-align: left;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.faq-pregunta:hover,
+.faq-pregunta[aria-expanded="true"] {
+    background: rgba(220, 211, 190, .42);
+}
+
+.faq-pregunta:focus-visible {
+    outline: 3px solid var(--ocre);
+    outline-offset: -3px;
+}
+
+.faq-numero {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    background: var(--verde-musgo);
+    color: white;
+    border-radius: 50%;
+    font: 700 .78rem/1 Arial, sans-serif;
+}
+
+.faq-indicador {
+    color: var(--terracota);
+    font: 400 1.6rem/1 Arial, sans-serif;
+    text-align: center;
+    transition: transform .2s ease;
+}
+
+.faq-pregunta[aria-expanded="true"] .faq-indicador {
+    transform: rotate(45deg);
+}
+
+.faq-respuesta {
+    padding: 0 1.25rem 1.2rem 4.65rem;
+    color: var(--texto-secundario);
+    line-height: 1.7;
+    animation: faq-aparecer .2s ease both;
+}
+
+.faq-respuesta p {
+    margin: 0;
+}
+
+.faq-respuesta a {
+    color: var(--verde-hover);
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+@keyframes faq-aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Piezas destacadas y reseñas */
+
+.contenido-destacado,
+.resenas-seccion {
+    padding: clamp(2rem, 5vw, 4rem) 1.5rem;
+    text-align: center;
+    background: var(--beige);
+    border: 1px solid var(--borde);
+    border-radius: 24px;
+}
+
+.contenido-destacado .button,
+.resenas-seccion .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: .25rem 0 0;
+    text-decoration: none;
+}
+
+/* Curiosidades */
+
+.curiosidades-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Adaptación para tabletas */
+
+@media (max-width: 900px) {
+    .beneficios-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 600px) {
+    .linneo-beneficios,
+    .preguntas-frecuentes,
+    .contenido-destacado,
+    .curiosidades,
+    .resenas-seccion {
+        width: min(94%, 560px);
+        margin: 3rem auto;
+    }
+
+    .beneficios-grid,
+    .curiosidades-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .beneficio-card,
+    .curiosidad-card {
+        padding: 1.25rem;
+    }
+
+    .preguntas-frecuentes {
+        padding: 1.2rem .8rem;
+        border-radius: 18px;
+    }
+
+    .faq-pregunta {
+        grid-template-columns: 34px minmax(0, 1fr) 22px;
+        gap: .6rem;
+        padding: .9rem .75rem;
+        font-size: .94rem;
+    }
+
+    .faq-numero {
+        width: 31px;
+        height: 31px;
+    }
+
+    .faq-respuesta {
+        padding: 0 .9rem 1rem 3.4rem;
+        font-size: .95rem;
+    }
+}
+
+/* Respetar la preferencia de movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+    .beneficio-card,
+    .curiosidad-card,
+    .faq-indicador {
+        transition: none;
+    }
+
+    .faq-respuesta {
+        animation: none;
+    }
+}
 
 #productos {
     display: grid;
