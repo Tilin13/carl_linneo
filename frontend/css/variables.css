@@ -5625,6 +5625,93 @@ a {
         animation: none;
     }
 }
+/* ==========================================
+   CORRECCIÓN DE DISTRIBUCIÓN: CURIOSIDADES
+========================================== */
+
+#curiosidades_section.curiosidades {
+    display: block !important;
+    width: min(1160px, 92%);
+    max-width: 1160px;
+    margin: 5rem auto;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Encabezado encima de las tarjetas */
+
+#curiosidades_section .seccion-encabezado {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+}
+
+/* Tres tarjetas distribuidas horizontalmente */
+
+#curiosidades_section .curiosidades-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+/* Tarjetas */
+
+#curiosidades_section .curiosidad-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.8rem;
+    border-radius: 18px;
+}
+
+/* Evitar que el texto se comprima */
+
+#curiosidades_section .curiosidad-card h3 {
+    font-size: 1.2rem;
+    line-height: 1.4;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+}
+
+#curiosidades_section .curiosidad-card p {
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+/* Tabletas */
+
+@media (max-width: 850px) {
+    #curiosidades_section .curiosidades-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Celulares */
+
+@media (max-width: 560px) {
+    #curiosidades_section.curiosidades {
+        width: 92%;
+        margin: 3.5rem auto;
+    }
+
+    #curiosidades_section .curiosidades-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    #curiosidades_section .curiosidad-card {
+        padding: 1.4rem;
+    }
+}
 
 #productos {
     display: grid;
