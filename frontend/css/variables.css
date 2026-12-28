@@ -1420,12 +1420,152 @@ body {
     background-color: var(--verde-musgo);
 }
 
-section {
+/* La cuadrícula se aplica únicamente al catálogo */
+#productos {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 25px;
     padding: 30px;
+    width: 100%;
+    box-sizing: border-box;
 }
+
+/* Las secciones de la página se distribuyen verticalmente */
+.linneo-beneficios,
+.preguntas-frecuentes,
+.contenido-destacado,
+.curiosidades,
+.resenas-seccion {
+    display: block;
+    width: min(1160px, 92%);
+    max-width: 1160px;
+    margin: 5rem auto;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   LINNEO - DISTRIBUCIÓN GENERAL DE SECCIONES
+========================================== */
+
+/* Espaciado general */
+.linneo-beneficios,
+.preguntas-frecuentes,
+.contenido-destacado,
+.curiosidades,
+.resenas-seccion {
+    width: min(1160px, 92%);
+    margin: 5rem auto;
+    box-sizing: border-box;
+}
+
+/* Encabezados */
+.seccion-encabezado {
+    width: min(760px, 100%);
+    margin: 0 auto 2.5rem;
+    text-align: center;
+}
+
+/* Tarjetas de beneficios */
+.beneficios-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* Tarjetas de curiosidades */
+.curiosidades-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* Tarjetas */
+.beneficio-card,
+.curiosidad-card {
+    width: 100%;
+    min-width: 0;
+    padding: 1.8rem;
+    box-sizing: border-box;
+}
+
+/* Sección de piezas destacadas */
+.contenido-destacado,
+.resenas-seccion {
+    padding: 3.5rem 2rem;
+    text-align: center;
+    border-radius: 24px;
+}
+
+/* Preguntas frecuentes */
+.preguntas-frecuentes {
+    padding: 2rem;
+}
+
+/* Textos */
+.beneficio-card p,
+.curiosidad-card p {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+}
+
+/* ==========================================
+   TABLETAS
+========================================== */
+
+@media (max-width: 900px) {
+
+    .beneficios-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .curiosidades-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* ==========================================
+   CELULARES
+========================================== */
+
+@media (max-width: 600px) {
+
+    .linneo-beneficios,
+    .preguntas-frecuentes,
+    .contenido-destacado,
+    .curiosidades,
+    .resenas-seccion {
+        width: 94%;
+        margin: 3.5rem auto;
+    }
+
+    .beneficios-grid,
+    .curiosidades-grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+
+    .beneficio-card,
+    .curiosidad-card {
+        padding: 1.5rem;
+    }
+
+    .seccion-encabezado {
+        margin-bottom: 2rem;
+    }
+
+    .contenido-destacado,
+    .resenas-seccion {
+        padding: 2rem 1.2rem;
+    }
+
+}
+
 
 .tarjeta_producto {
     background-color: white;
@@ -5625,6 +5765,10 @@ a {
         animation: none;
     }
 }
+/*====================================
+ */
+ 
+
 /* ==========================================
    CORRECCIÓN DE DISTRIBUCIÓN: CURIOSIDADES
 ========================================== */
